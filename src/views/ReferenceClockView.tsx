@@ -172,6 +172,17 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
         when the second hand reaches 12 (hacking movements), align the minute hand to the next full
         minute, and push the crown in as the sweep marker hits the brass 12 o&apos;clock index.
       </div>
+
+      <p style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+        <a
+          href={`${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: 'var(--text-secondary)', textDecoration: 'underline', textUnderlineOffset: 3 }}
+        >
+          Open-source licenses
+        </a>
+      </p>
     </>
   )
 }
