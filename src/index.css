@@ -1020,11 +1020,17 @@ select:focus-visible {
 
 .log-row-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
+}
+
+.log-row-controls .btn-sm {
+  padding: 0 7px;
+  font-size: 0.76rem;
 }
 
 /* Reference Clock View */

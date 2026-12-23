@@ -185,7 +185,9 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                   fontSize="10"
                   fontFamily="var(--font-mono)"
                 >
-                  {tick > 0 ? `+${tick.toFixed(1)}` : tick.toFixed(1)}
+                  {Math.abs(tick) >= 1000
+                    ? `${tick > 0 ? '+' : ''}${(tick / 1000).toFixed(0)}k`
+                    : `${tick > 0 ? '+' : ''}${tick.toFixed(1)}`}
                 </text>
               </g>
             )
