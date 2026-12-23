@@ -160,15 +160,14 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
         </button>
       </div>
 
-      <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', textAlign: 'center', margin: '0 4px', lineHeight: 1.45 }}>
-        Pull crown at 12, set next minute, push in as marker hits 12 ·{' '}
+      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textAlign: 'center', margin: 0 }}>
         <a
           href={`${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: 'var(--text-secondary)', textDecoration: 'underline', textUnderlineOffset: 3 }}
         >
-          Licenses
+          Open-source licenses
         </a>
       </p>
     </>
