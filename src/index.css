@@ -717,6 +717,13 @@ select:focus-visible {
   filter: brightness(0.95);
 }
 
+.tap-trigger:disabled,
+.tap-trigger.cooling {
+  transform: scale(0.98);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .tap-trigger-kicker {
   font-size: 0.75rem;
   font-weight: 700;

@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, Plus, RotateCcw, Undo2, Watch as WatchIcon } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useWakeLock } from '../hooks/useWakeLock'
 import {
   formatSignedRate,
@@ -10,6 +10,8 @@ import {
   suggestTargetWatchTimeMs,
 } from '../lib/accuracy'
 import type { Measurement, TimeSyncState, Watch, WatchAnalysis } from '../types'
+
+const CAPTURE_COOLDOWN_MS = 750
 
 interface MeasureViewProps {
   watches: Watch[]
@@ -51,7 +53,10 @@ export function MeasureView({
   const [manualMinuteOffset, setManualMinuteOffset] = useState(0)
   const [startNewRun, setStartNewRun] = useState(false)
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null)
-  const [flashPressed, setFlashPressed] = useState(false)
+  const [isCoolingDown, setIsCoolingDown] = useState(false)
+
+  const lastTriggerPerfRef = useRef(-Infinity)
+  const cooldownTimerRef = useRef<number | null>(null)
 
   // Smooth live clock readout (~15 fps is crisp for 0.1s tenths without excessive React churn)
   useEffect(() => {
@@ -94,8 +99,20 @@ export function MeasureView({
       ? analysis.allEntries.find((e) => e.id === lastCapturedId) ?? null
       : null
 
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current !== null) {
+        window.clearTimeout(cooldownTimerRef.current)
+      }
+    }
+  }, [])
+
   const triggerCapture = () => {
     if (!selectedWatch) return
+    const nowPerf = performance.now()
+    if (nowPerf - lastTriggerPerfRef.current < CAPTURE_COOLDOWN_MS) return
+    lastTriggerPerfRef.current = nowPerf
+
     // Capture reference time synchronously at exact pointerdown instant
     const capturedRefMs = getNowMs()
     const capturedTargetMs = suggestTargetWatchTimeMs(
@@ -120,18 +137,26 @@ export function MeasureView({
     setLastCapturedId(created.id)
     setStartNewRun(false)
     setManualMinuteOffset(0)
-    setFlashPressed(true)
-    window.setTimeout(() => setFlashPressed(false), 180)
+    setIsCoolingDown(true)
+    if (cooldownTimerRef.current !== null) {
+      window.clearTimeout(cooldownTimerRef.current)
+    }
+    cooldownTimerRef.current = window.setTimeout(() => {
+      setIsCoolingDown(false)
+      cooldownTimerRef.current = null
+    }, CAPTURE_COOLDOWN_MS)
   }
 
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    // Only primary mouse button or touch
+    // Only primary touch/mouse button (prevents multi-touch double triggers)
+    if (!e.isPrimary) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
     e.preventDefault()
     triggerCapture()
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.repeat) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       triggerCapture()
@@ -288,14 +313,21 @@ export function MeasureView({
           <button
             id="tap-at-12-btn"
             type="button"
-            className={`tap-trigger ${flashPressed ? 'pressed' : ''}`}
+            disabled={isCoolingDown}
+            className={`tap-trigger ${isCoolingDown ? 'cooling' : ''}`}
             onPointerDown={handlePointerDown}
             onKeyDown={handleKeyDown}
           >
             <span className="tap-trigger-kicker">
-              {effectiveBaseline ? 'Baseline Capture' : 'Log Measurement'}
+              {isCoolingDown
+                ? 'Reading Saved'
+                : effectiveBaseline
+                  ? 'Baseline Capture'
+                  : 'Log Measurement'}
             </span>
-            <span className="tap-trigger-main">TAP AT 12 O&apos;CLOCK</span>
+            <span className="tap-trigger-main">
+              {isCoolingDown ? 'CAPTURED' : "TAP AT 12 O'CLOCK"}
+            </span>
             <span className="tap-trigger-sub mono">
               Watch shows {formatTimeHHMM(targetWatchTimeMs)}:00
             </span>
