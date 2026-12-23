@@ -36,7 +36,7 @@
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --shadow-tap: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
-  --nav-height: 68px;
+  --nav-height: 60px;
 }
 
 *,
@@ -103,8 +103,8 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -116,12 +116,12 @@ select:focus-visible {
 .app-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .app-brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--accent-brass-border);
@@ -132,7 +132,7 @@ select:focus-visible {
 }
 
 .app-brand-title {
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   margin: 0;
@@ -140,10 +140,10 @@ select:focus-visible {
 
 .app-main {
   flex: 1;
-  padding: 16px 16px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+  padding: 10px 14px calc(var(--nav-height) + 8px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 /* Sync Badge */
@@ -151,11 +151,11 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-secondary);
   transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -217,7 +217,7 @@ select:focus-visible {
   width: 100%;
   max-width: 520px;
   height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
   background: rgba(16, 20, 27, 0.94);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border-subtle);
@@ -232,10 +232,10 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   border-radius: var(--radius-md);
   color: var(--text-muted);
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 500;
   transition: color 140ms ease, background-color 140ms ease;
 }
@@ -254,7 +254,7 @@ select:focus-visible {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 13px 14px;
   box-shadow: var(--shadow-card);
 }
 
@@ -262,20 +262,20 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .section-title {
-  font-size: 1.25rem;
+  font-size: 1.08rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0;
 }
 
 .section-subtitle {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  margin: 4px 0 0;
+  margin: 2px 0 0;
 }
 
 .btn {
@@ -519,9 +519,8 @@ select:focus-visible {
 /* Measure View */
 .watch-selector-bar {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   overflow-x: auto;
-  padding-bottom: 2px;
   scrollbar-width: none;
 }
 
@@ -531,11 +530,11 @@ select:focus-visible {
 
 .watch-tab-chip {
   flex-shrink: 0;
-  padding: 8px 14px;
+  padding: 6px 13px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--text-secondary);
   transition: all 140ms ease;
@@ -550,35 +549,35 @@ select:focus-visible {
 .measure-readout-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .readout-box {
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 12px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .readout-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
 .readout-time {
-  font-size: 1.4rem;
+  font-size: 1.24rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .readout-sub {
-  font-size: 0.73rem;
+  font-size: 0.71rem;
   color: var(--text-secondary);
 }
 
@@ -586,34 +585,34 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 8px 10px;
 }
 
 .target-time-display {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
 }
 
 .target-time-value {
-  font-size: 1.45rem;
+  font-size: 1.32rem;
   font-weight: 700;
   color: var(--accent-brass-strong);
   letter-spacing: -0.02em;
 }
 
 .stepper-btn {
-  min-width: 56px;
-  height: 44px;
+  min-width: 54px;
+  height: 40px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-strong);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-primary);
   display: inline-flex;
@@ -629,8 +628,8 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 8px 11px;
   border-radius: var(--radius-md);
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
@@ -639,23 +638,23 @@ select:focus-visible {
 .baseline-toggle-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .baseline-toggle-title {
-  font-size: 0.85rem;
+  font-size: 0.83rem;
   font-weight: 600;
 }
 
 .baseline-toggle-desc {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
 }
 
 .switch {
   position: relative;
-  width: 46px;
-  height: 26px;
+  width: 44px;
+  height: 24px;
   border-radius: var(--radius-pill);
   background: #2b3342;
   border: 1px solid var(--border-strong);
@@ -672,8 +671,8 @@ select:focus-visible {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #fff;
   transition: transform 160ms ease;
@@ -688,11 +687,11 @@ select:focus-visible {
 .orientation-picker {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .orientation-picker-label {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -704,14 +703,14 @@ select:focus-visible {
 }
 
 .orientation-btn {
-  flex: 1 1 auto;
-  min-height: 36px;
-  padding: 6px 11px;
+  flex: 1 1 28%;
+  min-height: 34px;
+  padding: 5px 8px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
@@ -733,10 +732,15 @@ select:focus-visible {
   color: var(--accent-brass-strong);
 }
 
+.orientation-picker.compact .orientation-grid {
+  gap: 4px;
+}
+
 .orientation-picker.compact .orientation-btn {
-  min-height: 32px;
-  padding: 4px 9px;
-  font-size: 0.74rem;
+  flex: 1 1 auto;
+  min-height: 29px;
+  padding: 3px 6px;
+  font-size: 0.7rem;
 }
 
 .orientation-summary-grid {
@@ -749,10 +753,10 @@ select:focus-visible {
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 /* Tactile Tap-at-12 Trigger */
@@ -760,14 +764,13 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0 4px;
+  padding: 2px 0 0;
 }
 
 .tap-trigger {
   width: 100%;
-  min-height: 132px;
-  border-radius: 22px;
+  min-height: 108px;
+  border-radius: 18px;
   background: linear-gradient(180deg, #dfbc74 0%, #c49b4f 100%);
   color: #13100a;
   box-shadow: var(--shadow-tap);
@@ -775,8 +778,8 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 20px;
+  gap: 4px;
+  padding: 14px;
   user-select: none;
   touch-action: manipulation;
   transition: transform 60ms ease, filter 100ms ease;
@@ -796,7 +799,7 @@ select:focus-visible {
 }
 
 .tap-trigger-kicker {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -804,13 +807,13 @@ select:focus-visible {
 }
 
 .tap-trigger-main {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .tap-trigger-sub {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 500;
   opacity: 0.82;
 }
@@ -820,17 +823,17 @@ select:focus-visible {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--accent-brass-border);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .capture-banner-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .capture-result-offset {
@@ -1038,14 +1041,14 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 28px 18px;
+  gap: 14px;
+  padding: 20px 16px;
 }
 
 .clock-ring-wrapper {
   position: relative;
-  width: 248px;
-  height: 248px;
+  width: 224px;
+  height: 224px;
   display: grid;
   place-items: center;
 }
@@ -1061,12 +1064,12 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   z-index: 1;
 }
 
 .clock-digits {
-  font-size: 2.05rem;
+  font-size: 1.88rem;
   font-weight: 700;
   letter-spacing: -0.03em;
 }

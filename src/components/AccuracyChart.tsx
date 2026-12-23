@@ -10,8 +10,8 @@ interface AccuracyChartProps {
 type ChartMode = 'rate' | 'offset'
 
 const WIDTH = 460
-const HEIGHT = 210
-const PAD = { top: 18, right: 16, bottom: 28, left: 46 }
+const HEIGHT = 176
+const PAD = { top: 14, right: 16, bottom: 24, left: 46 }
 const PLOT_W = WIDTH - PAD.left - PAD.right
 const PLOT_H = HEIGHT - PAD.top - PAD.bottom
 

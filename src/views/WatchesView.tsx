@@ -27,16 +27,11 @@ export function WatchesView({
   return (
     <>
       <div className="section-header">
-        <div>
-          <h1 className="section-title">Your Watches</h1>
-          <p className="section-subtitle">
-            {watches.length === 0
-              ? 'Add a timepiece to start tracking accuracy'
-              : `${watches.length} ${watches.length === 1 ? 'watch' : 'watches'} tracked`}
-          </p>
-        </div>
-        <button id="add-watch-btn" type="button" className="btn btn-primary" onClick={onAddWatch}>
-          <Plus size={17} />
+        <h1 className="section-title">
+          Watches{watches.length > 0 ? ` (${watches.length})` : ''}
+        </h1>
+        <button id="add-watch-btn" type="button" className="btn btn-primary btn-sm" onClick={onAddWatch}>
+          <Plus size={15} />
           Add Watch
         </button>
       </div>

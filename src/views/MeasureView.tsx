@@ -193,13 +193,6 @@ export function MeasureView({
 
   return (
     <>
-      <div className="section-header">
-        <div>
-          <h1 className="section-title">Measure</h1>
-          <p className="section-subtitle">Tap right as your second hand crosses 12</p>
-        </div>
-      </div>
-
       {/* Watch selector strip */}
       <div className="watch-selector-bar" role="tablist" aria-label="Select watch to measure">
         {watches.map((w) => (
@@ -217,7 +210,7 @@ export function MeasureView({
       </div>
 
       {/* Live reference & current run readouts */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
         <div className="measure-readout-grid">
           <div className="readout-box">
             <span className="readout-label">Reference Time</span>
@@ -242,7 +235,7 @@ export function MeasureView({
             <span className="readout-sub">
               {activeRun
                 ? `${activeRun.entries.length} ${activeRun.entries.length === 1 ? 'reading' : 'readings'}`
-                : 'First reading sets baseline'}
+                : 'First sets baseline'}
             </span>
           </div>
         </div>
@@ -300,8 +293,8 @@ export function MeasureView({
             <span className="baseline-toggle-title">Start new run (Baseline)</span>
             <span className="baseline-toggle-desc">
               {isFirstEver
-                ? 'First measurement automatically starts Run #1'
-                : 'Enable if you reset or re-wound your watch since last check'}
+                ? 'First reading starts Run #1'
+                : 'Toggle on after re-setting or winding'}
             </span>
           </div>
           <button
@@ -320,7 +313,7 @@ export function MeasureView({
 
         {/* Orientation / position selector */}
         <OrientationPicker
-          label="Orientation since last check (optional)"
+          label="Orientation (optional)"
           value={orientation}
           onChange={setOrientation}
           idPrefix="measure-orientation"

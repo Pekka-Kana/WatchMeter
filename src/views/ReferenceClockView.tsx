@@ -52,13 +52,6 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
 
   return (
     <>
-      <div className="section-header">
-        <div>
-          <h1 className="section-title">Reference Clock</h1>
-          <p className="section-subtitle">Synced atomic reference for setting your watch</p>
-        </div>
-      </div>
-
       <div className="card clock-dial-card">
         <div className="clock-ring-wrapper">
           <svg className="clock-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
@@ -146,7 +139,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
             </span>
           </div>
           <div className="readout-box">
-            <span className="readout-label">Device Clock Offset</span>
+            <span className="readout-label">Device Offset</span>
             <span className="metric-value mono">{deviceDriftLabel}</span>
             <span className="readout-sub">
               {syncState.rttMs !== null ? `Network RTT ${syncState.rttMs} ms` : 'No network RTT'}
@@ -167,20 +160,15 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
         </button>
       </div>
 
-      <div className="card" style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-        <strong style={{ color: 'var(--text-primary)' }}>Setting tip:</strong> Pull your watch crown
-        when the second hand reaches 12 (hacking movements), align the minute hand to the next full
-        minute, and push the crown in as the sweep marker hits the brass 12 o&apos;clock index.
-      </div>
-
-      <p style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+      <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', textAlign: 'center', margin: '0 4px', lineHeight: 1.45 }}>
+        Pull crown at 12, set next minute, push in as marker hits 12 ·{' '}
         <a
           href={`${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: 'var(--text-secondary)', textDecoration: 'underline', textUnderlineOffset: 3 }}
         >
-          Open-source licenses
+          Licenses
         </a>
       </p>
     </>
