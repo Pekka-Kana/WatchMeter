@@ -135,3 +135,20 @@ describe('summarizeRatesByOrientation', () => {
     expect(summary[1].weightedRateSpd).toBeCloseTo(-2.5, 4)
   })
 })
+
+describe('successive gain/loss (deltaOffsetSec)', () => {
+  it('computes exact gain/loss between consecutive readings and resets at baseline', () => {
+    const t0 = Date.UTC(2026, 0, 1, 8, 0, 0)
+    const analysis = analyzeWatchMeasurements([
+      makeMeasurement('m1', t0, 10.0, true), // baseline: +10s ahead
+      makeMeasurement('m2', t0 + MS_PER_DAY, 2.0, false), // +2s ahead -> lost 8s (-8.0)
+      makeMeasurement('m3', t0 + 2 * MS_PER_DAY, 5.5, false), // +5.5s ahead -> gained 3.5s (+3.5)
+      makeMeasurement('m4', t0 + 3 * MS_PER_DAY, 0.0, true), // new baseline -> null
+    ])
+
+    expect(analysis.allEntries[0].deltaOffsetSec).toBeNull()
+    expect(analysis.allEntries[1].deltaOffsetSec).toBeCloseTo(-8.0, 5)
+    expect(analysis.allEntries[2].deltaOffsetSec).toBeCloseTo(3.5, 5)
+    expect(analysis.allEntries[3].deltaOffsetSec).toBeNull()
+  })
+})

@@ -72,6 +72,8 @@ export interface Measurement {
 export interface AnalyzedMeasurement extends Measurement {
   runIndex: number
   isEffectiveBaseline: boolean
+  /** Gain (+) or loss (-) in seconds since the previous measurement in the same run */
+  deltaOffsetSec: number | null
   elapsedSincePrevDays: number | null
   elapsedSinceBaselineDays: number
   intervalRateSpd: number | null

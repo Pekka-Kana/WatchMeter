@@ -115,6 +115,7 @@ export function analyzeWatchMeasurements(measurements: Measurement[]): WatchAnal
       const elapsedSinceBaselineDays =
         (entry.referenceTimeMs - baseline.referenceTimeMs) / MS_PER_DAY
 
+      let deltaOffsetSec: number | null = null
       let elapsedSincePrevDays: number | null = null
       let intervalRateSpd: number | null = null
       let isShortInterval = false
@@ -122,9 +123,10 @@ export function analyzeWatchMeasurements(measurements: Measurement[]): WatchAnal
       if (idx > 0) {
         const prev = group[idx - 1]
         const dtMs = entry.referenceTimeMs - prev.referenceTimeMs
+        deltaOffsetSec = entry.offsetSec - prev.offsetSec
         elapsedSincePrevDays = dtMs / MS_PER_DAY
         if (elapsedSincePrevDays > 1e-6) {
-          intervalRateSpd = (entry.offsetSec - prev.offsetSec) / elapsedSincePrevDays
+          intervalRateSpd = deltaOffsetSec / elapsedSincePrevDays
         }
         isShortInterval = dtMs < SHORT_INTERVAL_HOURS * MS_PER_HOUR
       }
@@ -133,6 +135,7 @@ export function analyzeWatchMeasurements(measurements: Measurement[]): WatchAnal
         ...entry,
         runIndex,
         isEffectiveBaseline,
+        deltaOffsetSec,
         elapsedSincePrevDays,
         elapsedSinceBaselineDays,
         intervalRateSpd,

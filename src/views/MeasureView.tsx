@@ -379,13 +379,15 @@ export function MeasureView({
                     : 'Dead on reference time'}
               </div>
             </div>
-            {lastCaptured.intervalRateSpd !== null && (
+            {lastCaptured.deltaOffsetSec !== null && (
               <div style={{ textAlign: 'right' }}>
                 <div className="mono" style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--accent-brass)' }}>
-                  {formatSignedRate(lastCaptured.intervalRateSpd)}
+                  Δ {formatSignedSeconds(lastCaptured.deltaOffsetSec)}
                 </div>
-                <div className="readout-sub">
-                  {lastCaptured.isShortInterval ? 'Short interval (<12h)' : 'Interval rate'}
+                <div className="readout-sub mono">
+                  {lastCaptured.intervalRateSpd !== null
+                    ? `${formatSignedRate(lastCaptured.intervalRateSpd)}${lastCaptured.isShortInterval ? ' · <12h' : ''}`
+                    : 'Since previous'}
                 </div>
               </div>
             )}

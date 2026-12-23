@@ -244,6 +244,14 @@ export function WatchDetailView({
                         <span className="log-offset mono">
                           {formatSignedSeconds(entry.offsetSec)}
                         </span>
+                        {entry.deltaOffsetSec !== null && (
+                          <span
+                            className="log-delta mono"
+                            title="Gain/loss since previous measurement"
+                          >
+                            Δ {formatSignedSeconds(entry.deltaOffsetSec)}
+                          </span>
+                        )}
                         <span className="log-rate mono">
                           {entry.intervalRateSpd !== null
                             ? formatSignedRate(entry.intervalRateSpd)
