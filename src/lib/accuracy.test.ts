@@ -7,14 +7,16 @@ import {
   MS_PER_HOUR,
   MS_PER_MINUTE,
   suggestTargetWatchTimeMs,
+  summarizeRatesByOrientation,
 } from './accuracy'
-import type { Measurement } from '../types'
+import type { Measurement, WatchOrientation } from '../types'
 
 function makeMeasurement(
   id: string,
   refMs: number,
   offsetSec: number,
   isBaseline = false,
+  orientation?: WatchOrientation,
 ): Measurement {
   return {
     id,
@@ -25,6 +27,7 @@ function makeMeasurement(
     isBaseline,
     timeSource: 'gettimeapi.dev',
     syncUncertaintyMs: 20,
+    orientation,
   }
 }
 
@@ -110,5 +113,25 @@ describe('computeOlsSlope & analyzeWatchMeasurements', () => {
     expect(result.allEntries[0].isShortInterval).toBe(false)
     expect(result.allEntries[1].isShortInterval).toBe(true)
     expect(result.allEntries[2].isShortInterval).toBe(false)
+  })
+})
+
+describe('summarizeRatesByOrientation', () => {
+  it('computes time-weighted average rates per orientation and ignores baselines', () => {
+    const t0 = Date.UTC(2026, 0, 1, 8, 0, 0)
+    const analysis = analyzeWatchMeasurements([
+      makeMeasurement('m1', t0, 0.0, true, 'worn'), // baseline -> ignored for rate
+      makeMeasurement('m2', t0 + 12 * MS_PER_HOUR, 2.0, false, 'worn'), // +4.0 s/d for 0.5d
+      makeMeasurement('m3', t0 + 24 * MS_PER_HOUR, 1.0, false, 'crown-down'), // -2.0 s/d for 0.5d
+      makeMeasurement('m4', t0 + 48 * MS_PER_HOUR, 5.0, false, 'worn'), // +4.0 s/d for 1.0d
+      makeMeasurement('m5', t0 + 60 * MS_PER_HOUR, 3.5, false, 'crown-down'), // -3.0 s/d for 0.5d
+    ])
+
+    const summary = summarizeRatesByOrientation(analysis.allEntries)
+    expect(summary).toHaveLength(2)
+    expect(summary[0]).toMatchObject({ orientation: 'worn', label: 'Worn', count: 2 })
+    expect(summary[0].weightedRateSpd).toBeCloseTo(4.0, 4)
+    expect(summary[1]).toMatchObject({ orientation: 'crown-down', label: 'Crown down', count: 2 })
+    expect(summary[1].weightedRateSpd).toBeCloseTo(-2.5, 4)
   })
 })

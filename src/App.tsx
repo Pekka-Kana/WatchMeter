@@ -120,9 +120,7 @@ export function App() {
             onSelectWatch={selectWatch}
             onAddWatch={() => setModalWatch(null)}
             onCapture={addMeasurement}
-            onAdjustMeasurement={(id, newWatchTimeMs) =>
-              updateMeasurement(id, { watchTimeMs: newWatchTimeMs })
-            }
+            onUpdateMeasurement={updateMeasurement}
             onUndoMeasurement={deleteMeasurement}
             onOpenDetail={handleOpenDetail}
           />

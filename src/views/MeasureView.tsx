@@ -1,15 +1,17 @@
 import { ArrowRight, CheckCircle2, Plus, RotateCcw, Undo2, Watch as WatchIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { OrientationPicker } from '../components/OrientationPicker'
 import { useWakeLock } from '../hooks/useWakeLock'
 import {
   formatSignedRate,
   formatSignedSeconds,
   formatTimeHHMM,
   formatTimeHHMMSS,
+  getOrientationLabel,
   MS_PER_MINUTE,
   suggestTargetWatchTimeMs,
 } from '../lib/accuracy'
-import type { Measurement, TimeSyncState, Watch, WatchAnalysis } from '../types'
+import type { Measurement, TimeSyncState, Watch, WatchAnalysis, WatchOrientation } from '../types'
 
 const CAPTURE_COOLDOWN_MS = 750
 
@@ -28,8 +30,12 @@ interface MeasureViewProps {
     isBaseline: boolean
     timeSource: string
     syncUncertaintyMs: number | null
+    orientation?: WatchOrientation
   }) => Measurement
-  onAdjustMeasurement: (measurementId: string, newWatchTimeMs: number) => void
+  onUpdateMeasurement: (
+    measurementId: string,
+    patch: { watchTimeMs?: number; orientation?: WatchOrientation },
+  ) => void
   onUndoMeasurement: (measurementId: string) => void
   onOpenDetail: (watchId: string) => void
 }
@@ -43,7 +49,7 @@ export function MeasureView({
   onSelectWatch,
   onAddWatch,
   onCapture,
-  onAdjustMeasurement,
+  onUpdateMeasurement,
   onUndoMeasurement,
   onOpenDetail,
 }: MeasureViewProps) {
@@ -52,6 +58,7 @@ export function MeasureView({
   const [nowMs, setNowMs] = useState<number>(() => getNowMs())
   const [manualMinuteOffset, setManualMinuteOffset] = useState(0)
   const [startNewRun, setStartNewRun] = useState(false)
+  const [orientation, setOrientation] = useState<WatchOrientation | undefined>(undefined)
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null)
   const [isCoolingDown, setIsCoolingDown] = useState(false)
 
@@ -132,11 +139,13 @@ export function MeasureView({
       isBaseline: effectiveBaseline,
       timeSource: syncState.providerName,
       syncUncertaintyMs: syncState.uncertaintyMs,
+      orientation,
     })
 
     setLastCapturedId(created.id)
     setStartNewRun(false)
     setManualMinuteOffset(0)
+    setOrientation(undefined)
     setIsCoolingDown(true)
     if (cooldownTimerRef.current !== null) {
       window.clearTimeout(cooldownTimerRef.current)
@@ -180,6 +189,7 @@ export function MeasureView({
   }
 
   const secondsUntilTarget = Math.round((targetWatchTimeMs - nowMs) / 1000)
+  const capturedOrientationLabel = getOrientationLabel(lastCaptured?.orientation)
 
   return (
     <>
@@ -308,6 +318,14 @@ export function MeasureView({
           </button>
         </div>
 
+        {/* Orientation / position selector */}
+        <OrientationPicker
+          label="Orientation since last check (optional)"
+          value={orientation}
+          onChange={setOrientation}
+          idPrefix="measure-orientation"
+        />
+
         {/* Big Low-Latency Tap Trigger */}
         <div className="tap-stage">
           <button
@@ -335,7 +353,7 @@ export function MeasureView({
         </div>
       </div>
 
-      {/* Post-capture confirmation & quick ±1m fix */}
+      {/* Post-capture confirmation & quick ±1m / orientation fix */}
       {lastCaptured && (
         <div id="capture-confirmation" className="capture-banner" role="status" aria-live="polite">
           <div className="capture-banner-head">
@@ -345,9 +363,14 @@ export function MeasureView({
                 {lastCaptured.isEffectiveBaseline ? 'Baseline Logged' : 'Reading Logged'}
               </span>
             </div>
-            <span className="chip chip-neutral mono">
-              {formatTimeHHMM(lastCaptured.watchTimeMs)}:00
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {capturedOrientationLabel && (
+                <span className="chip chip-brass">{capturedOrientationLabel}</span>
+              )}
+              <span className="chip chip-neutral mono">
+                {formatTimeHHMM(lastCaptured.watchTimeMs)}:00
+              </span>
+            </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
@@ -375,12 +398,21 @@ export function MeasureView({
             )}
           </div>
 
+          <OrientationPicker
+            compact
+            value={lastCaptured.orientation}
+            onChange={(next) => onUpdateMeasurement(lastCaptured.id, { orientation: next })}
+            idPrefix="captured-orientation"
+          />
+
           <div className="capture-banner-actions">
             <button
               type="button"
               className="btn btn-secondary btn-sm mono"
               onClick={() =>
-                onAdjustMeasurement(lastCaptured.id, lastCaptured.watchTimeMs - MS_PER_MINUTE)
+                onUpdateMeasurement(lastCaptured.id, {
+                  watchTimeMs: lastCaptured.watchTimeMs - MS_PER_MINUTE,
+                })
               }
             >
               −1m
@@ -389,7 +421,9 @@ export function MeasureView({
               type="button"
               className="btn btn-secondary btn-sm mono"
               onClick={() =>
-                onAdjustMeasurement(lastCaptured.id, lastCaptured.watchTimeMs + MS_PER_MINUTE)
+                onUpdateMeasurement(lastCaptured.id, {
+                  watchTimeMs: lastCaptured.watchTimeMs + MS_PER_MINUTE,
+                })
               }
             >
               +1m

@@ -684,6 +684,77 @@ select:focus-visible {
   background: #12100b;
 }
 
+/* Orientation Picker */
+.orientation-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.orientation-picker-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.orientation-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.orientation-btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
+}
+
+.orientation-btn:hover {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.orientation-btn:active {
+  transform: scale(0.97);
+}
+
+.orientation-btn.active {
+  background: var(--accent-brass-dim);
+  border-color: var(--accent-brass-border);
+  color: var(--accent-brass-strong);
+}
+
+.orientation-picker.compact .orientation-btn {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+}
+
+.orientation-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.orientation-summary-cell {
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 /* Tactile Tap-at-12 Trigger */
 .tap-stage {
   display: flex;

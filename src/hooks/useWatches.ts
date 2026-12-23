@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analyzeWatchMeasurements, computeOffsetSec } from '../lib/accuracy'
 import { createId, loadStore, saveStore, type PersistedStore } from '../lib/storage'
-import type { Measurement, Watch, WatchAnalysis } from '../types'
+import type { Measurement, Watch, WatchAnalysis, WatchOrientation } from '../types'
 
 export interface WatchInput {
   name: string
@@ -17,6 +17,7 @@ export interface NewMeasurementInput {
   isBaseline: boolean
   timeSource: string
   syncUncertaintyMs: number | null
+  orientation?: WatchOrientation
   note?: string
 }
 
@@ -101,6 +102,7 @@ export function useWatches() {
       isBaseline: input.isBaseline,
       timeSource: input.timeSource,
       syncUncertaintyMs: input.syncUncertaintyMs,
+      orientation: input.orientation,
       note: input.note?.trim() || undefined,
     }
     setStore((prev) => ({
@@ -113,7 +115,7 @@ export function useWatches() {
   const updateMeasurement = useCallback(
     (
       measurementId: string,
-      patch: Partial<Pick<Measurement, 'watchTimeMs' | 'isBaseline' | 'note'>>,
+      patch: Partial<Pick<Measurement, 'watchTimeMs' | 'isBaseline' | 'note' | 'orientation'>>,
     ) => {
       setStore((prev) => ({
         ...prev,
@@ -125,6 +127,7 @@ export function useWatches() {
             ...patch,
             watchTimeMs,
             offsetSec: computeOffsetSec(watchTimeMs, m.referenceTimeMs),
+            orientation: 'orientation' in patch ? patch.orientation : m.orientation,
             note: patch.note !== undefined ? patch.note.trim() || undefined : m.note,
           }
         }),

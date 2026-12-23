@@ -1,4 +1,11 @@
-import type { AnalyzedMeasurement, Measurement, WatchAnalysis, WatchRun } from '../types'
+import type {
+  AnalyzedMeasurement,
+  Measurement,
+  OrientationRateSummary,
+  WatchAnalysis,
+  WatchOrientation,
+  WatchRun,
+} from '../types'
 
 export const MS_PER_MINUTE = 60_000
 export const MS_PER_HOUR = 3_600_000
@@ -211,4 +218,54 @@ export function formatTimeHHMMSS(utcMs: number, includeTenths = false): string {
 export function isWithinSpec(rateSpd: number | null, minSpd: number, maxSpd: number): boolean | null {
   if (rateSpd === null || !Number.isFinite(rateSpd)) return null
   return rateSpd >= minSpd && rateSpd <= maxSpd
+}
+
+export const WATCH_ORIENTATIONS: ReadonlyArray<{ id: WatchOrientation; label: string }> = [
+  { id: 'worn', label: 'Worn' },
+  { id: 'face-up', label: 'Face up' },
+  { id: 'face-down', label: 'Face down' },
+  { id: 'crown-up', label: 'Crown up' },
+  { id: 'crown-down', label: 'Crown down' },
+]
+
+export function getOrientationLabel(orientation?: WatchOrientation): string | null {
+  if (!orientation) return null
+  return WATCH_ORIENTATIONS.find((o) => o.id === orientation)?.label ?? null
+}
+
+/**
+ * Compute time-weighted average rate (s/day) for each orientation that has
+ * at least one non-baseline interval measurement.
+ */
+export function summarizeRatesByOrientation(
+  entries: AnalyzedMeasurement[],
+): OrientationRateSummary[] {
+  const buckets = new Map<WatchOrientation, { count: number; totalDays: number; totalDriftSec: number }>()
+
+  for (const entry of entries) {
+    if (!entry.orientation) continue
+    if (entry.intervalRateSpd === null || entry.elapsedSincePrevDays === null) continue
+    if (entry.elapsedSincePrevDays <= 1e-6) continue
+
+    const driftSec = entry.intervalRateSpd * entry.elapsedSincePrevDays
+    const bucket = buckets.get(entry.orientation) ?? { count: 0, totalDays: 0, totalDriftSec: 0 }
+    bucket.count += 1
+    bucket.totalDays += entry.elapsedSincePrevDays
+    bucket.totalDriftSec += driftSec
+    buckets.set(entry.orientation, bucket)
+  }
+
+  const summaries: OrientationRateSummary[] = []
+  for (const { id, label } of WATCH_ORIENTATIONS) {
+    const bucket = buckets.get(id)
+    if (!bucket || bucket.totalDays <= 1e-6) continue
+    summaries.push({
+      orientation: id,
+      label,
+      count: bucket.count,
+      totalDays: bucket.totalDays,
+      weightedRateSpd: bucket.totalDriftSec / bucket.totalDays,
+    })
+  }
+  return summaries
 }

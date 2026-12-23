@@ -42,6 +42,13 @@ export interface Watch {
   createdAt: number
 }
 
+export type WatchOrientation =
+  | 'worn'
+  | 'face-up'
+  | 'face-down'
+  | 'crown-up'
+  | 'crown-down'
+
 export interface Measurement {
   id: string
   watchId: string
@@ -57,6 +64,8 @@ export interface Measurement {
   timeSource: string
   /** Estimated ±ms sync uncertainty at capture time */
   syncUncertaintyMs: number | null
+  /** Watch resting/wearing orientation during the interval leading up to this reading */
+  orientation?: WatchOrientation
   note?: string
 }
 
@@ -67,6 +76,14 @@ export interface AnalyzedMeasurement extends Measurement {
   elapsedSinceBaselineDays: number
   intervalRateSpd: number | null
   isShortInterval: boolean
+}
+
+export interface OrientationRateSummary {
+  orientation: WatchOrientation
+  label: string
+  count: number
+  totalDays: number
+  weightedRateSpd: number
 }
 
 export interface WatchRun {

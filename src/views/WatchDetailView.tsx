@@ -1,16 +1,20 @@
-import { ArrowLeft, Crosshair, Flag, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Compass, Crosshair, Flag, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { AccuracyChart } from '../components/AccuracyChart'
+import { OrientationPicker } from '../components/OrientationPicker'
 import {
   formatDuration,
   formatSignedRate,
   formatSignedSeconds,
   formatTimeHHMM,
   formatTimeHHMMSS,
+  getOrientationLabel,
   isWithinSpec,
   MS_PER_DAY,
   MS_PER_MINUTE,
+  summarizeRatesByOrientation,
 } from '../lib/accuracy'
-import type { Watch, WatchAnalysis } from '../types'
+import type { Watch, WatchAnalysis, WatchOrientation } from '../types'
 
 interface WatchDetailViewProps {
   watch: Watch
@@ -21,7 +25,7 @@ interface WatchDetailViewProps {
   onDeleteWatch: () => void
   onUpdateMeasurement: (
     measurementId: string,
-    patch: { watchTimeMs?: number; isBaseline?: boolean },
+    patch: { watchTimeMs?: number; isBaseline?: boolean; orientation?: WatchOrientation },
   ) => void
   onDeleteMeasurement: (measurementId: string) => void
 }
@@ -45,10 +49,13 @@ export function WatchDetailView({
   onUpdateMeasurement,
   onDeleteMeasurement,
 }: WatchDetailViewProps) {
+  const [editingOrientationId, setEditingOrientationId] = useState<string | null>(null)
+
   const activeRun = analysis.activeRun
   const latest = analysis.latestMeasurement
   const bestRate = activeRun?.bestRateSpd ?? null
   const inSpec = isWithinSpec(bestRate, watch.specMinSpd, watch.specMaxSpd)
+  const orientationSummaries = summarizeRatesByOrientation(analysis.allEntries)
 
   const firstOverallId = analysis.allEntries[0]?.id ?? null
 
@@ -148,6 +155,33 @@ export function WatchDetailView({
         specMaxSpd={watch.specMaxSpd}
       />
 
+      {/* Rate by Orientation summary (shown once any interval reading has an orientation) */}
+      {orientationSummaries.length > 0 && (
+        <div className="card">
+          <h2 style={{ fontSize: '0.96rem', margin: '0 0 10px' }}>Rate by Orientation</h2>
+          <div className="orientation-summary-grid">
+            {orientationSummaries.map((item) => {
+              const ok = isWithinSpec(item.weightedRateSpd, watch.specMinSpd, watch.specMaxSpd)
+              return (
+                <div key={item.orientation} className="orientation-summary-cell">
+                  <span className="metric-label">{item.label}</span>
+                  <span
+                    className={`metric-value mono ${
+                      ok === true ? 'good' : ok === false ? 'warn' : ''
+                    }`}
+                  >
+                    {formatSignedRate(item.weightedRateSpd)}
+                  </span>
+                  <span className="readout-sub">
+                    {item.count} {item.count === 1 ? 'log' : 'logs'}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Measurement History grouped by runs (newest first) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <h2 style={{ fontSize: '0.96rem', margin: '4px 0 0' }}>
@@ -178,6 +212,9 @@ export function WatchDetailView({
 
               {[...run.entries].reverse().map((entry) => {
                 const isFirstEver = entry.id === firstOverallId
+                const orientationLabel = getOrientationLabel(entry.orientation)
+                const isEditingOrientation = editingOrientationId === entry.id
+
                 return (
                   <div key={entry.id} className="log-row">
                     <div className="log-row-main">
@@ -190,6 +227,9 @@ export function WatchDetailView({
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
                           {entry.isEffectiveBaseline && (
                             <span className="chip chip-brass">Baseline</span>
+                          )}
+                          {orientationLabel && (
+                            <span className="chip chip-neutral">{orientationLabel}</span>
                           )}
                           {entry.isShortInterval && (
                             <span className="chip chip-warn">&lt;12h interval</span>
@@ -212,7 +252,30 @@ export function WatchDetailView({
                       </div>
                     </div>
 
+                    {isEditingOrientation && (
+                      <OrientationPicker
+                        compact
+                        value={entry.orientation}
+                        onChange={(next) => {
+                          onUpdateMeasurement(entry.id, { orientation: next })
+                          setEditingOrientationId(null)
+                        }}
+                        idPrefix={`log-orientation-${entry.id}`}
+                      />
+                    )}
+
                     <div className="log-row-controls">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ marginRight: 'auto' }}
+                        onClick={() =>
+                          setEditingOrientationId(isEditingOrientation ? null : entry.id)
+                        }
+                      >
+                        <Compass size={13} />
+                        {orientationLabel ?? 'Orientation'}
+                      </button>
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm mono"
