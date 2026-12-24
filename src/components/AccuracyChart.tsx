@@ -174,14 +174,14 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                   x2={WIDTH - PAD.right}
                   y1={y}
                   y2={y}
-                  stroke="rgba(255,255,255,0.06)"
+                  stroke="#2E2F2B"
                   strokeWidth={1}
                 />
                 <text
                   x={PAD.left - 8}
                   y={y + 4}
                   textAnchor="end"
-                  fill="#667085"
+                  fill="#A3A199"
                   fontSize="10"
                   fontFamily="var(--font-mono)"
                 >
@@ -199,7 +199,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
             x2={WIDTH - PAD.right}
             y1={zeroY}
             y2={zeroY}
-            stroke="rgba(255,255,255,0.22)"
+            stroke="#5C5B55"
             strokeDasharray="3 3"
             strokeWidth={1}
           />
@@ -211,7 +211,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
               x2={WIDTH - PAD.right}
               y1={yFor(activeRun.bestRateSpd)}
               y2={yFor(activeRun.bestRateSpd)}
-              stroke="#d8b36a"
+              stroke="#ECEAE4"
               strokeDasharray="5 4"
               strokeWidth={1.3}
               opacity={0.75}
@@ -230,8 +230,8 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isCurrentRun ? '#d8b36a' : '#667085'}
-                    strokeWidth={isCurrentRun ? 2.2 : 1.5}
+                    stroke={isCurrentRun ? '#ECEAE4' : '#6B6A64'}
+                    strokeWidth={isCurrentRun ? 2 : 1.4}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -239,12 +239,12 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                 {runPts.map((p) => {
                   const inSpec = mode === 'rate' ? p.y >= specMinSpd && p.y <= specMaxSpd : true
                   const fill = !isCurrentRun
-                    ? '#667085'
+                    ? '#6B6A64'
                     : mode === 'rate'
                       ? inSpec
                         ? '#34c789'
-                        : '#e5a23c'
-                      : '#d8b36a'
+                        : '#E07A4B'
+                      : '#ECEAE4'
                   return (
                     <circle
                       key={p.id}
@@ -252,7 +252,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                       cy={yFor(p.y)}
                       r={p.isShort ? 3.5 : 4.5}
                       fill={fill}
-                      stroke="#0d1015"
+                      stroke="#1A1B18"
                       strokeWidth={1.5}
                     />
                   )
@@ -266,7 +266,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
             x={PAD.left}
             y={HEIGHT - 6}
             textAnchor="start"
-            fill="#667085"
+            fill="#A3A199"
             fontSize="10"
             fontFamily="var(--font-mono)"
           >
@@ -277,7 +277,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
               x={WIDTH - PAD.right}
               y={HEIGHT - 6}
               textAnchor="end"
-              fill="#667085"
+              fill="#A3A199"
               fontSize="10"
               fontFamily="var(--font-mono)"
             >
@@ -295,14 +295,14 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
               Spec ({specMinSpd > 0 ? `+${specMinSpd}` : specMinSpd} to +{specMaxSpd} s/d)
             </span>
             <span className="legend-item">
-              <span className="legend-swatch" style={{ background: '#d8b36a' }} />
+              <span className="legend-swatch" style={{ background: '#ECEAE4' }} />
               Active run OLS
             </span>
           </>
         )}
         {runs.length > 1 && (
           <span className="legend-item">
-            <span className="legend-swatch" style={{ background: '#667085' }} />
+            <span className="legend-swatch" style={{ background: '#6B6A64' }} />
             Prior runs
           </span>
         )}

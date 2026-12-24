@@ -70,13 +70,13 @@ export function WatchesView({
             let badgeClass = 'chip-neutral'
             if (latest && bestRate === null) {
               badgeLabel = 'Baseline set'
-              badgeClass = 'chip-brass'
+              badgeClass = 'chip-active'
             } else if (inSpec === true) {
               badgeLabel = 'In spec'
               badgeClass = 'chip-good'
             } else if (inSpec === false) {
               badgeLabel = 'Out of spec'
-              badgeClass = 'chip-warn'
+              badgeClass = 'chip-out'
             }
 
             const lastAgo = latest
@@ -115,7 +115,7 @@ export function WatchesView({
                     <span className="metric-label">Rate (OLS)</span>
                     <span
                       className={`metric-value mono ${
-                        inSpec === true ? 'good' : inSpec === false ? 'warn' : ''
+                        inSpec === true ? 'good' : inSpec === false ? 'out' : ''
                       }`}
                     >
                       {formatSignedRate(bestRate)}

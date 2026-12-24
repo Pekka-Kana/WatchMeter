@@ -9,8 +9,7 @@ interface SyncBadgeProps {
 export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
   const isSyncing = syncState.status === 'syncing' || syncState.status === 'idle'
   const isHttpSynced = syncState.status === 'synced' && syncState.sourceKind === 'http'
-
-  const dotClass = isSyncing ? 'syncing' : isHttpSynced ? 'synced' : 'fallback'
+  const isFallback = !isSyncing && !isHttpSynced
 
   const label = isSyncing
     ? 'Syncing…'
@@ -26,14 +25,13 @@ export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
     <button
       id="sync-status-btn"
       type="button"
-      className="sync-pill"
+      className={`sync-status-btn ${isFallback ? 'fallback' : ''}`}
       onClick={onResync}
       title={title}
       aria-label={`Time sync status: ${label}. Tap to re-sync.`}
     >
-      <span className={`sync-dot ${dotClass}`} aria-hidden="true" />
       <span className="mono">{label}</span>
-      <RefreshCw size={12} className={isSyncing ? 'spin' : ''} aria-hidden="true" />
+      <RefreshCw size={13} className={isSyncing ? 'spin' : ''} aria-hidden="true" />
     </button>
   )
 }

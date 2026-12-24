@@ -110,36 +110,38 @@ export function WatchDetailView({
         </div>
       </div>
 
-      {/* Primary KPI Grid */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <span className="metric-label">Active Run Rate (OLS)</span>
-          <span
-            className={`kpi-value mono ${
-              inSpec === true ? 'good' : inSpec === false ? 'warn' : ''
-            }`}
-          >
-            {formatSignedRate(bestRate)}
-          </span>
-          <span className="readout-sub">
-            {inSpec === true
-              ? 'Within target spec'
-              : inSpec === false
-                ? 'Outside target spec'
-                : 'Needs ≥2 readings'}
-          </span>
-        </div>
+      {/* Primary KPI Card — single container with 1px vertical divider */}
+      <div className="card kpi-card-container">
+        <div className="kpi-grid">
+          <div className="kpi-cell">
+            <span className="metric-label">Active Run Rate (OLS)</span>
+            <span
+              className={`kpi-value mono ${
+                inSpec === true ? 'good' : inSpec === false ? 'out' : ''
+              }`}
+            >
+              {formatSignedRate(bestRate)}
+            </span>
+            <span className="readout-sub">
+              {inSpec === true
+                ? 'In spec'
+                : inSpec === false
+                  ? 'Out of spec'
+                  : 'Needs ≥2 readings'}
+            </span>
+          </div>
 
-        <div className="kpi-card">
-          <span className="metric-label">Latest Offset</span>
-          <span className="kpi-value mono">
-            {latest ? formatSignedSeconds(latest.offsetSec) : '—'}
-          </span>
-          <span className="readout-sub">
-            {activeRun
-              ? `Run #${activeRun.runIndex + 1} · ${formatDuration(activeRun.totalElapsedDays * MS_PER_DAY)}`
-              : 'No active run'}
-          </span>
+          <div className="kpi-cell">
+            <span className="metric-label">Latest Offset</span>
+            <span className="kpi-value mono">
+              {latest ? formatSignedSeconds(latest.offsetSec) : '—'}
+            </span>
+            <span className="readout-sub">
+              {activeRun
+                ? `Run #${activeRun.runIndex + 1} · ${formatDuration(activeRun.totalElapsedDays * MS_PER_DAY)}`
+                : 'No active run'}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -155,25 +157,28 @@ export function WatchDetailView({
         specMaxSpd={watch.specMaxSpd}
       />
 
-      {/* Rate by Orientation summary (shown once any interval reading has an orientation) */}
+      {/* Rate by Orientation summary — borderless divided rows inside one card */}
       {orientationSummaries.length > 0 && (
         <div className="card">
-          <h2 style={{ fontSize: '0.96rem', margin: '0 0 10px' }}>Rate by Orientation</h2>
-          <div className="orientation-summary-grid">
+          <h2 style={{ fontSize: '0.96rem', margin: '0 0 8px' }}>Rate by Orientation</h2>
+          <div className="orientation-summary-list">
             {orientationSummaries.map((item) => {
               const ok = isWithinSpec(item.weightedRateSpd, watch.specMinSpd, watch.specMaxSpd)
               return (
-                <div key={item.orientation} className="orientation-summary-cell">
-                  <span className="metric-label">{item.label}</span>
+                <div key={item.orientation} className="orientation-summary-row">
+                  <div className="orientation-summary-left">
+                    <span className="orientation-summary-name">{item.label}</span>
+                    <span className="readout-sub">
+                      {item.count} {item.count === 1 ? 'log' : 'logs'}
+                      {ok === true ? ' · In spec' : ok === false ? ' · Out of spec' : ''}
+                    </span>
+                  </div>
                   <span
                     className={`metric-value mono ${
-                      ok === true ? 'good' : ok === false ? 'warn' : ''
+                      ok === true ? 'good' : ok === false ? 'out' : ''
                     }`}
                   >
                     {formatSignedRate(item.weightedRateSpd)}
-                  </span>
-                  <span className="readout-sub">
-                    {item.count} {item.count === 1 ? 'log' : 'logs'}
                   </span>
                 </div>
               )
@@ -183,7 +188,7 @@ export function WatchDetailView({
       )}
 
       {/* Measurement History grouped by runs (newest first) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ fontSize: '0.96rem', margin: '4px 0 0' }}>
           Measurement Log ({analysis.allEntries.length})
         </h2>
@@ -210,129 +215,131 @@ export function WatchDetailView({
                 </span>
               </div>
 
-              {[...run.entries].reverse().map((entry) => {
-                const isFirstEver = entry.id === firstOverallId
-                const orientationLabel = getOrientationLabel(entry.orientation)
-                const isEditingOrientation = editingOrientationId === entry.id
+              <div className="card run-card">
+                {[...run.entries].reverse().map((entry) => {
+                  const isFirstEver = entry.id === firstOverallId
+                  const orientationLabel = getOrientationLabel(entry.orientation)
+                  const isEditingOrientation = editingOrientationId === entry.id
 
-                return (
-                  <div key={entry.id} className="log-row">
-                    <div className="log-row-main">
-                      <div className="log-row-left">
-                        <span className="log-date">{formatDateTime(entry.referenceTimeMs)}</span>
-                        <span className="log-sub mono">
-                          Watch {formatTimeHHMM(entry.watchTimeMs)}:00 · Ref{' '}
-                          {formatTimeHHMMSS(entry.referenceTimeMs, true)}
-                        </span>
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
-                          {entry.isEffectiveBaseline && (
-                            <span className="chip chip-brass">Baseline</span>
+                  return (
+                    <div key={entry.id} className="log-row">
+                      <div className="log-row-main">
+                        <div className="log-row-left">
+                          <span className="log-date">{formatDateTime(entry.referenceTimeMs)}</span>
+                          <span className="log-sub mono">
+                            Watch {formatTimeHHMM(entry.watchTimeMs)}:00 · Ref{' '}
+                            {formatTimeHHMMSS(entry.referenceTimeMs, true)}
+                          </span>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
+                            {entry.isEffectiveBaseline && (
+                              <span className="chip chip-active">Baseline</span>
+                            )}
+                            {orientationLabel && (
+                              <span className="chip chip-neutral">{orientationLabel}</span>
+                            )}
+                            {entry.isShortInterval && (
+                              <span className="chip chip-out">&lt;12h interval</span>
+                            )}
+                            {entry.timeSource === 'Device clock' && (
+                              <span className="chip chip-neutral">Device clock</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="log-row-right">
+                          <span className="log-offset mono">
+                            {formatSignedSeconds(entry.offsetSec)}
+                          </span>
+                          {entry.deltaOffsetSec !== null && (
+                            <span
+                              className="log-delta mono"
+                              title="Gain/loss since previous measurement"
+                            >
+                              Δ {formatSignedSeconds(entry.deltaOffsetSec)}
+                            </span>
                           )}
-                          {orientationLabel && (
-                            <span className="chip chip-neutral">{orientationLabel}</span>
-                          )}
-                          {entry.isShortInterval && (
-                            <span className="chip chip-warn">&lt;12h interval</span>
-                          )}
-                          {entry.timeSource === 'Device clock' && (
-                            <span className="chip chip-neutral">Device clock</span>
-                          )}
+                          <span className="log-rate mono">
+                            {entry.intervalRateSpd !== null
+                              ? formatSignedRate(entry.intervalRateSpd)
+                              : 'Start of run'}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="log-row-right">
-                        <span className="log-offset mono">
-                          {formatSignedSeconds(entry.offsetSec)}
-                        </span>
-                        {entry.deltaOffsetSec !== null && (
-                          <span
-                            className="log-delta mono"
-                            title="Gain/loss since previous measurement"
-                          >
-                            Δ {formatSignedSeconds(entry.deltaOffsetSec)}
-                          </span>
-                        )}
-                        <span className="log-rate mono">
-                          {entry.intervalRateSpd !== null
-                            ? formatSignedRate(entry.intervalRateSpd)
-                            : 'Start of run'}
-                        </span>
-                      </div>
-                    </div>
+                      {isEditingOrientation && (
+                        <OrientationPicker
+                          compact
+                          value={entry.orientation}
+                          onChange={(next) => {
+                            onUpdateMeasurement(entry.id, { orientation: next })
+                            setEditingOrientationId(null)
+                          }}
+                          idPrefix={`log-orientation-${entry.id}`}
+                        />
+                      )}
 
-                    {isEditingOrientation && (
-                      <OrientationPicker
-                        compact
-                        value={entry.orientation}
-                        onChange={(next) => {
-                          onUpdateMeasurement(entry.id, { orientation: next })
-                          setEditingOrientationId(null)
-                        }}
-                        idPrefix={`log-orientation-${entry.id}`}
-                      />
-                    )}
-
-                    <div className="log-row-controls">
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        style={{ marginRight: 'auto' }}
-                        onClick={() =>
-                          setEditingOrientationId(isEditingOrientation ? null : entry.id)
-                        }
-                      >
-                        <Compass size={13} />
-                        {orientationLabel ?? 'Orientation'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm mono"
-                        onClick={() =>
-                          onUpdateMeasurement(entry.id, {
-                            watchTimeMs: entry.watchTimeMs - MS_PER_MINUTE,
-                          })
-                        }
-                        title="Shift logged watch time by -1 minute"
-                      >
-                        −1m
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm mono"
-                        onClick={() =>
-                          onUpdateMeasurement(entry.id, {
-                            watchTimeMs: entry.watchTimeMs + MS_PER_MINUTE,
-                          })
-                        }
-                        title="Shift logged watch time by +1 minute"
-                      >
-                        +1m
-                      </button>
-                      {!isFirstEver && (
+                      <div className="log-row-controls">
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm"
+                          style={{ marginRight: 'auto' }}
                           onClick={() =>
-                            onUpdateMeasurement(entry.id, { isBaseline: !entry.isBaseline })
+                            setEditingOrientationId(isEditingOrientation ? null : entry.id)
                           }
                         >
-                          <Flag size={13} />
-                          {entry.isBaseline ? 'Unset Baseline' : 'Make Baseline'}
+                          <Compass size={13} />
+                          {orientationLabel ?? 'Orientation'}
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        style={{ color: 'var(--status-bad)' }}
-                        onClick={() => onDeleteMeasurement(entry.id)}
-                        aria-label="Delete measurement"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm mono"
+                          onClick={() =>
+                            onUpdateMeasurement(entry.id, {
+                              watchTimeMs: entry.watchTimeMs - MS_PER_MINUTE,
+                            })
+                          }
+                          title="Shift logged watch time by -1 minute"
+                        >
+                          −1m
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm mono"
+                          onClick={() =>
+                            onUpdateMeasurement(entry.id, {
+                              watchTimeMs: entry.watchTimeMs + MS_PER_MINUTE,
+                            })
+                          }
+                          title="Shift logged watch time by +1 minute"
+                        >
+                          +1m
+                        </button>
+                        {!isFirstEver && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() =>
+                              onUpdateMeasurement(entry.id, { isBaseline: !entry.isBaseline })
+                            }
+                          >
+                            <Flag size={13} />
+                            {entry.isBaseline ? 'Unset Baseline' : 'Make Baseline'}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ color: 'var(--status-bad)' }}
+                          onClick={() => onDeleteMeasurement(entry.id)}
+                          aria-label="Delete measurement"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </section>
           ))
         )}

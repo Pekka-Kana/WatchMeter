@@ -209,10 +209,10 @@ export function MeasureView({
         ))}
       </div>
 
-      {/* Live reference & current run readouts */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+      {/* Live reference & current run readouts — single container with 1px dividers */}
+      <div className="card measure-card">
         <div className="measure-readout-grid">
-          <div className="readout-box">
+          <div className="readout-cell">
             <span className="readout-label">Reference Time</span>
             <span id="measure-ref-time" className="readout-time mono">
               {formatTimeHHMMSS(nowMs, true)}
@@ -223,7 +223,7 @@ export function MeasureView({
                 : 'Device clock (unverified)'}
             </span>
           </div>
-          <div className="readout-box">
+          <div className="readout-cell">
             <span className="readout-label">Active Run</span>
             <span className="readout-time mono">
               {activeRun?.bestRateSpd !== null && activeRun?.bestRateSpd !== undefined
@@ -260,7 +260,7 @@ export function MeasureView({
             {manualMinuteOffset !== 0 ? (
               <button
                 type="button"
-                className="chip chip-brass"
+                className="chip chip-active"
                 onClick={() => setManualMinuteOffset(0)}
                 style={{ marginTop: 2 }}
               >
@@ -312,14 +312,16 @@ export function MeasureView({
         </div>
 
         {/* Orientation / position selector */}
-        <OrientationPicker
-          label="Orientation (optional)"
-          value={orientation}
-          onChange={setOrientation}
-          idPrefix="measure-orientation"
-        />
+        <div className="measure-section-row">
+          <OrientationPicker
+            label="Orientation (optional)"
+            value={orientation}
+            onChange={setOrientation}
+            idPrefix="measure-orientation"
+          />
+        </div>
 
-        {/* Big Low-Latency Tap Trigger */}
+        {/* Big Low-Latency Tap Trigger (sole gold control on Measure) */}
         <div className="tap-stage">
           <button
             id="tap-at-12-btn"
@@ -358,7 +360,7 @@ export function MeasureView({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {capturedOrientationLabel && (
-                <span className="chip chip-brass">{capturedOrientationLabel}</span>
+                <span className="chip chip-active">{capturedOrientationLabel}</span>
               )}
               <span className="chip chip-neutral mono">
                 {formatTimeHHMM(lastCaptured.watchTimeMs)}:00
@@ -381,7 +383,7 @@ export function MeasureView({
             </div>
             {lastCaptured.deltaOffsetSec !== null && (
               <div style={{ textAlign: 'right' }}>
-                <div className="mono" style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--accent-brass)' }}>
+                <div className="mono" style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Δ {formatSignedSeconds(lastCaptured.deltaOffsetSec)}
                 </div>
                 <div className="readout-sub mono">
@@ -437,7 +439,7 @@ export function MeasureView({
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              style={{ marginLeft: 'auto', color: 'var(--accent-brass)' }}
+              style={{ marginLeft: 'auto', color: 'var(--text-primary)' }}
               onClick={() => onOpenDetail(selectedWatch.id)}
             >
               History

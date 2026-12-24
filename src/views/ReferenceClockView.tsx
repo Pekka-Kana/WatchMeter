@@ -55,14 +55,14 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
       <div className="card clock-dial-card">
         <div className="clock-ring-wrapper">
           <svg className="clock-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
-            {/* Outer subtle bezel */}
+            {/* Outer bezel hairline */}
             <circle
               cx="120"
               cy="120"
               r="112"
-              fill="var(--bg-surface-subtle)"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="1.5"
+              fill="none"
+              stroke="#2E2F2B"
+              strokeWidth="1.2"
             />
 
             {/* 60 horological dial ticks */}
@@ -85,10 +85,10 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
                   y2={y2}
                   stroke={
                     isTwelve
-                      ? '#d8b36a'
+                      ? '#ECEAE4'
                       : isHour
-                        ? 'rgba(241,243,247,0.65)'
-                        : 'rgba(152,162,179,0.28)'
+                        ? 'rgba(236, 234, 228, 0.58)'
+                        : 'rgba(163, 161, 153, 0.30)'
                   }
                   strokeWidth={isTwelve ? 3.2 : isHour ? 2 : 1}
                   strokeLinecap="round"
@@ -96,14 +96,14 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
               )
             })}
 
-            {/* Smooth sweep indicator orbiting the outer track */}
+            {/* Gold seconds indicator orbiting the outer track */}
             <g transform={`rotate(${angleDeg} 120 120)`}>
               <line
                 x1="120"
                 y1="34"
                 x2="120"
                 y2="16"
-                stroke={approachingTop ? '#34c789' : '#d8b36a'}
+                stroke="#D8B36A"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -111,7 +111,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
                 cx="120"
                 cy="18"
                 r={approachingTop ? 5 : 4}
-                fill={approachingTop ? '#34c789' : '#d8b36a'}
+                fill="#D8B36A"
               />
             </g>
           </svg>
@@ -129,7 +129,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
         </div>
 
         <div className="clock-sync-grid">
-          <div className="readout-box">
+          <div className="readout-cell">
             <span className="readout-label">Time Source</span>
             <span className="metric-value">{syncState.providerName}</span>
             <span className="readout-sub">
@@ -138,7 +138,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
                 : 'Offline / fallback'}
             </span>
           </div>
-          <div className="readout-box">
+          <div className="readout-cell">
             <span className="readout-label">Device Offset</span>
             <span className="metric-value mono">{deviceDriftLabel}</span>
             <span className="readout-sub">

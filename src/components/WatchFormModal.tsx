@@ -103,7 +103,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
                 <button
                   key={preset.label}
                   type="button"
-                  className={`chip ${active ? 'chip-brass' : 'chip-neutral'}`}
+                  className={`chip ${active ? 'chip-active' : 'chip-neutral'}`}
                   onClick={() => {
                     setSpecMin(String(preset.min))
                     setSpecMax(String(preset.max))

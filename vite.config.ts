@@ -125,8 +125,8 @@ export default defineConfig({
         short_name: 'WatchMeter',
         description:
           'Measure and track wristwatch accuracy against NTP reference time with tap-at-12 logging, run baselines, and rate charts.',
-        theme_color: '#0e1116',
-        background_color: '#0e1116',
+        theme_color: '#111210',
+        background_color: '#111210',
         display: 'standalone',
         orientation: 'portrait',
         start_url: base,
