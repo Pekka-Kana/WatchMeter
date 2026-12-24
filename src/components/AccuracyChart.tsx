@@ -182,8 +182,9 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                   y={y + 4}
                   textAnchor="end"
                   fill="#A3A199"
-                  fontSize="10"
-                  fontFamily="var(--font-mono)"
+                  fontSize="11"
+                  fontFamily="var(--font-num)"
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
                   {Math.abs(tick) >= 1000
                     ? `${tick > 0 ? '+' : ''}${(tick / 1000).toFixed(0)}k`
@@ -204,7 +205,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
             strokeWidth={1}
           />
 
-          {/* Active run OLS best-fit horizontal marker in Rate mode */}
+          {/* Active run average horizontal marker in Rate mode */}
           {mode === 'rate' && activeRun?.bestRateSpd !== null && activeRun?.bestRateSpd !== undefined && (
             <line
               x1={PAD.left}
@@ -267,8 +268,9 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
             y={HEIGHT - 6}
             textAnchor="start"
             fill="#A3A199"
-            fontSize="10"
-            fontFamily="var(--font-mono)"
+            fontSize="11"
+            fontFamily="var(--font-num)"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
           >
             {formatShortDate(minT)}
           </text>
@@ -278,8 +280,9 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
               y={HEIGHT - 6}
               textAnchor="end"
               fill="#A3A199"
-              fontSize="10"
-              fontFamily="var(--font-mono)"
+              fontSize="11"
+              fontFamily="var(--font-num)"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {formatShortDate(maxT)}
             </text>

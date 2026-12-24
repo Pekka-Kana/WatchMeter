@@ -10,6 +10,7 @@
 
   --text-primary: #ECEAE4;
   --text-secondary: #A3A199;
+  --text-nav-inactive: #8E8C84; /* >= 5.2:1 on #111210 */
 
   /* Precision status colours */
   --status-good: #34c789;
@@ -23,8 +24,9 @@
   --accent-gold: #D8B36A;
   --accent-gold-hover: #E2C07C;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Phase 2: Barlow Semi Condensed throughout with tabular numerals */
+  --font-sans: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-num: var(--font-sans);
 
   /* Corner radii: 4px controls, 8px containers */
   --radius-control: 4px;
@@ -46,6 +48,7 @@ body {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -77,9 +80,23 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Tabular numerals & shared lighter/smaller unit tokens */
+.num,
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.num-prefix {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.num-unit {
+  font-size: 0.68em;
+  font-weight: 400;
+  opacity: 0.78;
 }
 
 /* App Shell */
@@ -124,9 +141,9 @@ select:focus-visible {
 }
 
 .app-brand-title {
-  font-size: 0.96rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   margin: 0;
 }
 
@@ -145,7 +162,8 @@ select:focus-visible {
   gap: 6px;
   padding: 4px 2px;
   border-radius: var(--radius-control);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-secondary);
   transition: color 140ms ease;
 }
@@ -194,10 +212,10 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   border-radius: var(--radius-control);
-  color: #7D7B74;
-  font-size: 0.72rem;
+  color: var(--text-nav-inactive);
+  font-size: 0.8125rem;
   font-weight: 500;
   background: transparent;
   transition: color 140ms ease;
@@ -221,6 +239,13 @@ select:focus-visible {
   padding: 13px 14px;
 }
 
+.card-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+}
+
 .section-header {
   display: flex;
   align-items: center;
@@ -229,14 +254,13 @@ select:focus-visible {
 }
 
 .section-title {
-  font-size: 1.08rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
   margin: 0;
 }
 
 .section-subtitle {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
   margin: 2px 0 0;
 }
@@ -249,7 +273,7 @@ select:focus-visible {
   min-height: 40px;
   padding: 0 14px;
   border-radius: var(--radius-control);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -300,7 +324,7 @@ select:focus-visible {
 .btn-sm {
   min-height: 32px;
   padding: 0 10px;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   border-radius: var(--radius-control);
 }
 
@@ -321,16 +345,16 @@ select:focus-visible {
   background: var(--bg-control-hover);
 }
 
-/* Status Chips (4px control radius) */
+/* Status Chips (4px control radius, >= 13px legible text) */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
   border-radius: var(--radius-control);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 .chip-good {
@@ -390,21 +414,24 @@ select:focus-visible {
 }
 
 .watch-name {
-  font-size: 1.04rem;
+  font-size: 1.125rem;
   font-weight: 600;
   margin: 0;
   color: var(--text-primary);
+  line-height: 1.2;
 }
 
 .watch-meta {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
   margin: 3px 0 0;
+  line-height: 1.25;
 }
 
 .watch-metrics-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.45fr 1fr 0.9fr;
+  align-items: end;
   gap: 8px;
   padding-top: 11px;
   border-top: 1px solid var(--border-divider);
@@ -413,28 +440,42 @@ select:focus-visible {
 .metric-cell {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-width: 0;
 }
 
+/* Sentence-case >= 13px labels in secondary text colour */
 .metric-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-secondary);
+  line-height: 1.2;
 }
 
-.metric-value {
-  font-size: 0.95rem;
-  font-weight: 600;
+.metric-hero {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
   color: var(--text-primary);
 }
 
+.metric-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.metric-hero.good,
 .metric-value.good,
+.kpi-hero.good,
 .kpi-value.good {
   color: var(--status-good);
 }
 
+.metric-hero.out,
 .metric-value.out,
+.kpi-hero.out,
 .kpi-value.out {
   color: var(--status-out);
 }
@@ -472,16 +513,16 @@ select:focus-visible {
 }
 
 .empty-state h2 {
-  font-size: 1.08rem;
+  font-size: 1.125rem;
   margin: 0;
 }
 
 .empty-state p {
-  font-size: 0.86rem;
+  font-size: 0.9375rem;
   color: var(--text-secondary);
   margin: 0;
-  max-width: 300px;
-  line-height: 1.45;
+  max-width: 310px;
+  line-height: 1.4;
 }
 
 /* Measure View (single outer card + 1px internal dividers, zero inner boxes) */
@@ -502,7 +543,7 @@ select:focus-visible {
   border-radius: var(--radius-control);
   background: var(--bg-surface);
   border: 1px solid var(--border-divider);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
@@ -527,7 +568,7 @@ select:focus-visible {
 }
 
 .readout-cell {
-  padding: 11px 14px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -539,22 +580,23 @@ select:focus-visible {
 }
 
 .readout-label {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-secondary);
+  line-height: 1.2;
 }
 
 .readout-time {
-  font-size: 1.24rem;
+  font-size: 1.4rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
 .readout-sub {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
+  line-height: 1.25;
 }
 
 .target-control-row {
@@ -573,11 +615,12 @@ select:focus-visible {
   gap: 1px;
 }
 
+/* Clearly the largest hero number on the Measure screen */
 .target-time-value {
-  font-size: 1.34rem;
+  font-size: 2.15rem;
   font-weight: 700;
+  line-height: 1.05;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
 }
 
 .stepper-btn {
@@ -586,7 +629,7 @@ select:focus-visible {
   border-radius: var(--radius-control);
   background: var(--bg-control);
   border: 1px solid var(--border-control);
-  font-size: 0.84rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
   display: inline-flex;
@@ -607,7 +650,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--border-divider);
 }
 
@@ -618,13 +661,15 @@ select:focus-visible {
 }
 
 .baseline-toggle-title {
-  font-size: 0.83rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .baseline-toggle-desc {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
+  line-height: 1.25;
 }
 
 .switch {
@@ -660,7 +705,7 @@ select:focus-visible {
 }
 
 .measure-section-row {
-  padding: 10px 14px;
+  padding: 9px 14px;
 }
 
 /* Orientation Picker (neutral control buttons, 4px radius) */
@@ -671,9 +716,10 @@ select:focus-visible {
 }
 
 .orientation-picker-label {
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-secondary);
+  line-height: 1.2;
 }
 
 .orientation-grid {
@@ -690,8 +736,8 @@ select:focus-visible {
   background: var(--bg-base);
   border: 1px solid var(--border-divider);
   color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
 }
@@ -710,6 +756,7 @@ select:focus-visible {
   background: var(--bg-control-hover);
   border-color: var(--text-secondary);
   color: var(--text-primary);
+  font-weight: 600;
 }
 
 .orientation-picker.compact .orientation-grid {
@@ -720,7 +767,7 @@ select:focus-visible {
   flex: 1 1 auto;
   min-height: 29px;
   padding: 3px 6px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 /* Flat Solid Gold Tap-at-12 Trigger (no gradient, no shadow, 4px control radius) */
@@ -730,7 +777,7 @@ select:focus-visible {
 
 .tap-trigger {
   width: 100%;
-  min-height: 108px;
+  min-height: 106px;
   border-radius: var(--radius-control);
   background: var(--accent-gold);
   color: var(--bg-base);
@@ -738,8 +785,8 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 14px;
+  gap: 3px;
+  padding: 14px 12px;
   user-select: none;
   touch-action: manipulation;
   transition: transform 60ms ease, background-color 100ms ease, opacity 120ms ease;
@@ -762,23 +809,24 @@ select:focus-visible {
 }
 
 .tap-trigger-kicker {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.78;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: 0.82;
+  line-height: 1.2;
 }
 
 .tap-trigger-main {
   font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .tap-trigger-sub {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 500;
   opacity: 0.85;
+  line-height: 1.2;
 }
 
 /* Post-capture Confirmation Banner (flat single-level container) */
@@ -786,7 +834,7 @@ select:focus-visible {
   background: var(--bg-surface);
   border: 1px solid var(--border-divider);
   border-radius: var(--radius-container);
-  padding: 11px 13px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -800,8 +848,16 @@ select:focus-visible {
 }
 
 .capture-result-offset {
-  font-size: 1.3rem;
+  font-size: 1.55rem;
   font-weight: 700;
+  line-height: 1.1;
+}
+
+.capture-result-delta {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
 }
 
 .capture-banner-actions {
@@ -830,11 +886,12 @@ select:focus-visible {
 }
 
 .detail-title-group h1 {
-  font-size: 1.12rem;
+  font-size: 1.25rem;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.15;
 }
 
 .kpi-card-container {
@@ -844,7 +901,7 @@ select:focus-visible {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1.25fr 1fr;
 }
 
 .kpi-cell {
@@ -852,15 +909,26 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  justify-content: space-between;
 }
 
 .kpi-cell + .kpi-cell {
   border-left: 1px solid var(--border-divider);
 }
 
-.kpi-value {
-  font-size: 1.24rem;
+/* Clearly the largest hero number on Watch detail */
+.kpi-hero {
+  font-size: 2.15rem;
   font-weight: 700;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
 }
 
 .segmented-control {
@@ -875,7 +943,7 @@ select:focus-visible {
 .segmented-btn {
   padding: 5px 10px;
   border-radius: 3px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -901,7 +969,7 @@ select:focus-visible {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 8px;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
@@ -943,7 +1011,7 @@ select:focus-visible {
 }
 
 .orientation-summary-name {
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -959,7 +1027,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
   padding: 2px 2px 0;
 }
@@ -995,13 +1063,14 @@ select:focus-visible {
 }
 
 .log-date {
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
+  line-height: 1.2;
 }
 
 .log-sub {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -1019,19 +1088,22 @@ select:focus-visible {
 }
 
 .log-offset {
-  font-size: 0.96rem;
+  font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1.15;
 }
 
 .log-delta {
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
+  line-height: 1.15;
 }
 
 .log-rate {
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
+  line-height: 1.2;
 }
 
 .log-row-controls {
@@ -1046,7 +1118,7 @@ select:focus-visible {
 
 .log-row-controls .btn-sm {
   padding: 0 7px;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
 }
 
 /* Reference Clock View (single flat container + 1px dividers) */
@@ -1083,18 +1155,21 @@ select:focus-visible {
   z-index: 1;
 }
 
+/* Clearly the largest hero number on Clock */
 .clock-digits {
-  font-size: 1.88rem;
+  font-size: 2.45rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .clock-tenths {
+  font-size: 0.72em;
+  font-weight: 400;
   color: var(--text-secondary);
 }
 
 .clock-date-label {
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
@@ -1141,7 +1216,7 @@ select:focus-visible {
 }
 
 .modal-header h2 {
-  font-size: 1.08rem;
+  font-size: 1.1875rem;
   margin: 0;
 }
 
@@ -1152,8 +1227,8 @@ select:focus-visible {
 }
 
 .form-label {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
@@ -1164,7 +1239,7 @@ select:focus-visible {
   border-radius: var(--radius-control);
   background: var(--bg-base);
   border: 1px solid var(--border-control);
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   color: var(--text-primary);
 }
 

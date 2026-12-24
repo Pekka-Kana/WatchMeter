@@ -63,7 +63,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
 
         <div className="form-field">
           <label className="form-label" htmlFor="watch-name-input">
-            Watch Name
+            Watch name
           </label>
           <input
             id="watch-name-input"
@@ -82,7 +82,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
 
         <div className="form-field">
           <label className="form-label" htmlFor="watch-caliber-input">
-            Movement / Caliber (optional)
+            Movement / caliber (optional)
           </label>
           <input
             id="watch-caliber-input"
@@ -95,7 +95,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
         </div>
 
         <div className="form-field">
-          <span className="form-label">Target Accuracy Spec (s/day)</span>
+          <span className="form-label">Target accuracy spec (s/day)</span>
           <div className="preset-row">
             {SPEC_PRESETS.map((preset) => {
               const active = Number(specMin) === preset.min && Number(specMax) === preset.max
@@ -103,7 +103,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
                 <button
                   key={preset.label}
                   type="button"
-                  className={`chip ${active ? 'chip-active' : 'chip-neutral'}`}
+                  className={`chip num ${active ? 'chip-active' : 'chip-neutral'}`}
                   onClick={() => {
                     setSpecMin(String(preset.min))
                     setSpecMax(String(preset.max))
@@ -122,7 +122,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
               </label>
               <input
                 id="spec-min-input"
-                className="form-input mono"
+                className="form-input num"
                 type="number"
                 step="0.1"
                 value={specMin}
@@ -135,7 +135,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
               </label>
               <input
                 id="spec-max-input"
-                className="form-input mono"
+                className="form-input num"
                 type="number"
                 step="0.1"
                 value={specMax}

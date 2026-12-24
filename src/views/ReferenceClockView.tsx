@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { MetricNumber } from '../components/MetricNumber'
 import { useWakeLock } from '../hooks/useWakeLock'
 import type { TimeSyncState } from '../types'
 
@@ -45,10 +46,10 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
   const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone
   const isSyncing = syncState.status === 'syncing' || syncState.status === 'idle'
 
-  const deviceDriftLabel =
+  const deviceDriftValue =
     syncState.sourceKind === 'http'
-      ? `${syncState.deviceOffsetMs >= 0 ? '+' : ''}${syncState.deviceOffsetMs} ms`
-      : 'Unverified'
+      ? `${syncState.deviceOffsetMs > 0 ? '+' : syncState.deviceOffsetMs < 0 ? '−' : '±'}${Math.abs(syncState.deviceOffsetMs)}`
+      : null
 
   return (
     <>
@@ -117,7 +118,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
           </svg>
 
           <div className="clock-center-readout">
-            <div id="reference-clock-digits" className="clock-digits mono">
+            <div id="reference-clock-digits" className="clock-digits num">
               {hh}:{mm}:{ss}
               <span className="clock-tenths">.{tenths}</span>
             </div>
@@ -130,18 +131,22 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
 
         <div className="clock-sync-grid">
           <div className="readout-cell">
-            <span className="readout-label">Time Source</span>
+            <span className="readout-label">Time source</span>
             <span className="metric-value">{syncState.providerName}</span>
-            <span className="readout-sub">
+            <span className="readout-sub num">
               {syncState.sourceKind === 'http'
                 ? `Accuracy ±${syncState.uncertaintyMs} ms`
                 : 'Offline / fallback'}
             </span>
           </div>
           <div className="readout-cell">
-            <span className="readout-label">Device Offset</span>
-            <span className="metric-value mono">{deviceDriftLabel}</span>
-            <span className="readout-sub">
+            <span className="readout-label">Device offset</span>
+            {deviceDriftValue !== null ? (
+              <MetricNumber className="metric-value" value={deviceDriftValue} unit="ms" />
+            ) : (
+              <span className="metric-value">Unverified</span>
+            )}
+            <span className="readout-sub num">
               {syncState.rttMs !== null ? `Network RTT ${syncState.rttMs} ms` : 'No network RTT'}
             </span>
           </div>
@@ -156,11 +161,11 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
           disabled={isSyncing}
         >
           <RefreshCw size={15} className={isSyncing ? 'spin' : ''} />
-          {isSyncing ? 'Synchronizing…' : 'Re-sync Reference Time'}
+          {isSyncing ? 'Synchronizing…' : 'Re-sync reference time'}
         </button>
       </div>
 
-      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textAlign: 'center', margin: 0 }}>
+      <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', textAlign: 'center', margin: 0 }}>
         <a
           href={`${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`}
           target="_blank"

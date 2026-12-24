@@ -177,17 +177,20 @@ export function analyzeWatchMeasurements(measurements: Measurement[]): WatchAnal
   return { runs, activeRun, latestMeasurement, allEntries }
 }
 
-export function formatSignedSeconds(seconds: number, decimals = 1): string {
-  const rounded = Number(seconds.toFixed(decimals))
+export function formatSignedNumber(value: number | null, decimals = 1): string {
+  if (value === null || !Number.isFinite(value)) return '—'
+  const rounded = Number(value.toFixed(decimals))
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '±'
-  return `${sign}${Math.abs(rounded).toFixed(decimals)} s`
+  return `${sign}${Math.abs(rounded).toFixed(decimals)}`
+}
+
+export function formatSignedSeconds(seconds: number, decimals = 1): string {
+  return `${formatSignedNumber(seconds, decimals)} s`
 }
 
 export function formatSignedRate(rateSpd: number | null, decimals = 1): string {
   if (rateSpd === null || !Number.isFinite(rateSpd)) return '—'
-  const rounded = Number(rateSpd.toFixed(decimals))
-  const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '±'
-  return `${sign}${Math.abs(rounded).toFixed(decimals)} s/d`
+  return `${formatSignedNumber(rateSpd, decimals)} s/d`
 }
 
 export function formatDuration(ms: number): string {

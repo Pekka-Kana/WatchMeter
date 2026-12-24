@@ -1,10 +1,10 @@
 import { ArrowRight, CheckCircle2, Plus, RotateCcw, Undo2, Watch as WatchIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { MetricNumber } from '../components/MetricNumber'
 import { OrientationPicker } from '../components/OrientationPicker'
 import { useWakeLock } from '../hooks/useWakeLock'
 import {
-  formatSignedRate,
-  formatSignedSeconds,
+  formatSignedNumber,
   formatTimeHHMM,
   formatTimeHHMMSS,
   getOrientationLabel,
@@ -213,25 +213,33 @@ export function MeasureView({
       <div className="card measure-card">
         <div className="measure-readout-grid">
           <div className="readout-cell">
-            <span className="readout-label">Reference Time</span>
-            <span id="measure-ref-time" className="readout-time mono">
+            <span className="readout-label">Reference time</span>
+            <span id="measure-ref-time" className="readout-time num">
               {formatTimeHHMMSS(nowMs, true)}
             </span>
-            <span className="readout-sub">
+            <span className="readout-sub num">
               {syncState.sourceKind === 'http'
-                ? `${syncState.providerName} (±${syncState.uncertaintyMs}ms)`
+                ? `${syncState.providerName} (±${syncState.uncertaintyMs} ms)`
                 : 'Device clock (unverified)'}
             </span>
           </div>
           <div className="readout-cell">
-            <span className="readout-label">Active Run</span>
-            <span className="readout-time mono">
-              {activeRun?.bestRateSpd !== null && activeRun?.bestRateSpd !== undefined
-                ? formatSignedRate(activeRun.bestRateSpd)
-                : activeRun
-                  ? formatSignedSeconds(activeRun.latestOffsetSec)
-                  : 'New'}
-            </span>
+            <span className="readout-label">Average rate</span>
+            {activeRun?.bestRateSpd !== null && activeRun?.bestRateSpd !== undefined ? (
+              <MetricNumber
+                className="readout-time"
+                value={formatSignedNumber(activeRun.bestRateSpd)}
+                unit="s/d"
+              />
+            ) : activeRun ? (
+              <MetricNumber
+                className="readout-time"
+                value={formatSignedNumber(activeRun.latestOffsetSec)}
+                unit="s"
+              />
+            ) : (
+              <span className="readout-time">New</span>
+            )}
             <span className="readout-sub">
               {activeRun
                 ? `${activeRun.entries.length} ${activeRun.entries.length === 1 ? 'reading' : 'readings'}`
@@ -240,12 +248,12 @@ export function MeasureView({
           </div>
         </div>
 
-        {/* Target watch time with -1m / +1m steppers */}
+        {/* Target watch time (hero number on Measure) with -1m / +1m steppers */}
         <div className="target-control-row">
           <button
             id="target-minus-min"
             type="button"
-            className="stepper-btn mono"
+            className="stepper-btn num"
             onClick={() => setManualMinuteOffset((m) => m - 1)}
             aria-label="Subtract one minute from watch target time"
           >
@@ -253,8 +261,8 @@ export function MeasureView({
           </button>
 
           <div className="target-time-display">
-            <span className="readout-label">Watch Reading at 12</span>
-            <span id="target-watch-time" className="target-time-value mono">
+            <span className="readout-label">Watch reading at 12</span>
+            <span id="target-watch-time" className="target-time-value num">
               {formatTimeHHMM(targetWatchTimeMs)}:00
             </span>
             {manualMinuteOffset !== 0 ? (
@@ -268,10 +276,10 @@ export function MeasureView({
                 {manualMinuteOffset > 0 ? `+${manualMinuteOffset}m` : `${manualMinuteOffset}m`} · Reset
               </button>
             ) : (
-              <span className="readout-sub">
+              <span className="readout-sub num">
                 {secondsUntilTarget > 0
-                  ? `in ~${secondsUntilTarget}s on reference`
-                  : `${Math.abs(secondsUntilTarget)}s past reference`}
+                  ? `in ~${secondsUntilTarget} s on reference`
+                  : `${Math.abs(secondsUntilTarget)} s past reference`}
               </span>
             )}
           </div>
@@ -279,7 +287,7 @@ export function MeasureView({
           <button
             id="target-plus-min"
             type="button"
-            className="stepper-btn mono"
+            className="stepper-btn num"
             onClick={() => setManualMinuteOffset((m) => m + 1)}
             aria-label="Add one minute to watch target time"
           >
@@ -290,7 +298,7 @@ export function MeasureView({
         {/* Baseline / New Run toggle */}
         <div className="baseline-toggle-row">
           <div className="baseline-toggle-copy">
-            <span className="baseline-toggle-title">Start new run (Baseline)</span>
+            <span className="baseline-toggle-title">Start new run (baseline)</span>
             <span className="baseline-toggle-desc">
               {isFirstEver
                 ? 'First reading starts Run #1'
@@ -333,15 +341,15 @@ export function MeasureView({
           >
             <span className="tap-trigger-kicker">
               {isCoolingDown
-                ? 'Reading Saved'
+                ? 'Reading saved'
                 : effectiveBaseline
-                  ? 'Baseline Capture'
-                  : 'Log Measurement'}
+                  ? 'Baseline capture'
+                  : 'Log measurement'}
             </span>
             <span className="tap-trigger-main">
-              {isCoolingDown ? 'CAPTURED' : "TAP AT 12 O'CLOCK"}
+              {isCoolingDown ? 'Captured' : 'Tap when the second hand hits 12'}
             </span>
-            <span className="tap-trigger-sub mono">
+            <span className="tap-trigger-sub num">
               Watch shows {formatTimeHHMM(targetWatchTimeMs)}:00
             </span>
           </button>
@@ -354,15 +362,15 @@ export function MeasureView({
           <div className="capture-banner-head">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <CheckCircle2 size={18} color="var(--status-good)" />
-              <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-                {lastCaptured.isEffectiveBaseline ? 'Baseline Logged' : 'Reading Logged'}
+              <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                {lastCaptured.isEffectiveBaseline ? 'Baseline logged' : 'Reading logged'}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {capturedOrientationLabel && (
                 <span className="chip chip-active">{capturedOrientationLabel}</span>
               )}
-              <span className="chip chip-neutral mono">
+              <span className="chip chip-neutral num">
                 {formatTimeHHMM(lastCaptured.watchTimeMs)}:00
               </span>
             </div>
@@ -370,9 +378,11 @@ export function MeasureView({
 
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
             <div>
-              <div className="capture-result-offset mono">
-                {formatSignedSeconds(lastCaptured.offsetSec)}
-              </div>
+              <MetricNumber
+                className="capture-result-offset"
+                value={formatSignedNumber(lastCaptured.offsetSec)}
+                unit="s"
+              />
               <div className="readout-sub">
                 {lastCaptured.offsetSec > 0.05
                   ? 'Watch is fast (ahead)'
@@ -383,13 +393,21 @@ export function MeasureView({
             </div>
             {lastCaptured.deltaOffsetSec !== null && (
               <div style={{ textAlign: 'right' }}>
-                <div className="mono" style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  Δ {formatSignedSeconds(lastCaptured.deltaOffsetSec)}
-                </div>
-                <div className="readout-sub mono">
-                  {lastCaptured.intervalRateSpd !== null
-                    ? `${formatSignedRate(lastCaptured.intervalRateSpd)}${lastCaptured.isShortInterval ? ' · <12h' : ''}`
-                    : 'Since previous'}
+                <MetricNumber
+                  className="capture-result-delta"
+                  prefix="Δ "
+                  value={formatSignedNumber(lastCaptured.deltaOffsetSec)}
+                  unit="s"
+                />
+                <div className="readout-sub num">
+                  {lastCaptured.intervalRateSpd !== null ? (
+                    <>
+                      <MetricNumber value={formatSignedNumber(lastCaptured.intervalRateSpd)} unit="s/d" />
+                      {lastCaptured.isShortInterval ? ' · <12h' : ''}
+                    </>
+                  ) : (
+                    'Since previous'
+                  )}
                 </div>
               </div>
             )}
@@ -405,7 +423,7 @@ export function MeasureView({
           <div className="capture-banner-actions">
             <button
               type="button"
-              className="btn btn-secondary btn-sm mono"
+              className="btn btn-secondary btn-sm num"
               onClick={() =>
                 onUpdateMeasurement(lastCaptured.id, {
                   watchTimeMs: lastCaptured.watchTimeMs - MS_PER_MINUTE,
@@ -416,7 +434,7 @@ export function MeasureView({
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-sm mono"
+              className="btn btn-secondary btn-sm num"
               onClick={() =>
                 onUpdateMeasurement(lastCaptured.id, {
                   watchTimeMs: lastCaptured.watchTimeMs + MS_PER_MINUTE,

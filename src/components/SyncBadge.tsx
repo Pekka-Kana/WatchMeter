@@ -11,14 +11,14 @@ export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
   const isHttpSynced = syncState.status === 'synced' && syncState.sourceKind === 'http'
   const isFallback = !isSyncing && !isHttpSynced
 
-  const label = isSyncing
-    ? 'Syncing…'
+  const ariaLabel = isSyncing
+    ? 'Syncing reference time'
     : isHttpSynced
-      ? `NTP ±${syncState.uncertaintyMs ?? '?'}ms`
-      : 'Device clock'
+      ? `Synced ±${syncState.uncertaintyMs ?? '?'} ms. Tap to re-sync.`
+      : 'Device clock. Tap to retry network sync.'
 
   const title = isHttpSynced
-    ? `Synced via ${syncState.providerName} (RTT ${syncState.rttMs} ms, device offset ${syncState.deviceOffsetMs >= 0 ? '+' : ''}${syncState.deviceOffsetMs} ms). Tap to re-sync.`
+    ? `Synced via HTTP API (${syncState.providerName}, RTT ${syncState.rttMs} ms, device offset ${syncState.deviceOffsetMs >= 0 ? '+' : ''}${syncState.deviceOffsetMs} ms). Tap to re-sync.`
     : `${syncState.errorMessage ?? 'Using device clock'}. Tap to retry network sync.`
 
   return (
@@ -28,9 +28,20 @@ export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
       className={`sync-status-btn ${isFallback ? 'fallback' : ''}`}
       onClick={onResync}
       title={title}
-      aria-label={`Time sync status: ${label}. Tap to re-sync.`}
+      aria-label={ariaLabel}
     >
-      <span className="mono">{label}</span>
+      <span className="num">
+        {isSyncing ? (
+          'Syncing…'
+        ) : isHttpSynced ? (
+          <>
+            Synced ±{syncState.uncertaintyMs ?? '?'}
+            <span className="num-unit"> ms</span>
+          </>
+        ) : (
+          'Device clock'
+        )}
+      </span>
       <RefreshCw size={13} className={isSyncing ? 'spin' : ''} aria-hidden="true" />
     </button>
   )

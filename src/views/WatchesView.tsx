@@ -1,8 +1,8 @@
 import { ChevronRight, Crosshair, Plus, Watch as WatchIcon } from 'lucide-react'
+import { MetricNumber } from '../components/MetricNumber'
 import {
   formatDuration,
-  formatSignedRate,
-  formatSignedSeconds,
+  formatSignedNumber,
   isWithinSpec,
 } from '../lib/accuracy'
 import type { Watch, WatchAnalysis } from '../types'
@@ -101,7 +101,7 @@ export function WatchesView({
                 >
                   <div>
                     <h2 className="watch-name">{watch.name}</h2>
-                    <p className="watch-meta">
+                    <p className="watch-meta num">
                       {watch.caliber ? `${watch.caliber} · ` : ''}
                       Spec {watch.specMinSpd > 0 ? `+${watch.specMinSpd}` : watch.specMinSpd} to +
                       {watch.specMaxSpd} s/d
@@ -111,25 +111,27 @@ export function WatchesView({
                 </div>
 
                 <div className="watch-metrics-row">
-                  <div className="metric-cell">
-                    <span className="metric-label">Rate (OLS)</span>
-                    <span
-                      className={`metric-value mono ${
+                  <div className="metric-cell metric-cell-primary">
+                    <span className="metric-label">Average rate</span>
+                    <MetricNumber
+                      className={`metric-hero ${
                         inSpec === true ? 'good' : inSpec === false ? 'out' : ''
                       }`}
-                    >
-                      {formatSignedRate(bestRate)}
-                    </span>
+                      value={formatSignedNumber(bestRate)}
+                      unit="s/d"
+                    />
                   </div>
                   <div className="metric-cell">
                     <span className="metric-label">Offset</span>
-                    <span className="metric-value mono">
-                      {latest ? formatSignedSeconds(latest.offsetSec) : '—'}
-                    </span>
+                    <MetricNumber
+                      className="metric-value"
+                      value={latest ? formatSignedNumber(latest.offsetSec) : '—'}
+                      unit="s"
+                    />
                   </div>
                   <div className="metric-cell">
-                    <span className="metric-label">Last Check</span>
-                    <span className="metric-value">{lastAgo}</span>
+                    <span className="metric-label">Last check</span>
+                    <span className="metric-value num">{lastAgo}</span>
                   </div>
                 </div>
 

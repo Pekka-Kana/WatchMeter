@@ -1,11 +1,11 @@
 import { ArrowLeft, Compass, Crosshair, Flag, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { AccuracyChart } from '../components/AccuracyChart'
+import { MetricNumber } from '../components/MetricNumber'
 import { OrientationPicker } from '../components/OrientationPicker'
 import {
   formatDuration,
-  formatSignedRate,
-  formatSignedSeconds,
+  formatSignedNumber,
   formatTimeHHMM,
   formatTimeHHMMSS,
   getOrientationLabel,
@@ -81,7 +81,7 @@ export function WatchDetailView({
           </button>
           <div className="detail-title-group">
             <h1>{watch.name}</h1>
-            <p className="watch-meta" style={{ margin: '2px 0 0' }}>
+            <p className="watch-meta num" style={{ margin: '2px 0 0' }}>
               {watch.caliber ? `${watch.caliber} · ` : ''}
               {watch.specMinSpd > 0 ? `+${watch.specMinSpd}` : watch.specMinSpd} to +
               {watch.specMaxSpd} s/d
@@ -110,18 +110,18 @@ export function WatchDetailView({
         </div>
       </div>
 
-      {/* Primary KPI Card — single container with 1px vertical divider */}
+      {/* Primary KPI Card — Average rate is clearly the largest hero number */}
       <div className="card kpi-card-container">
         <div className="kpi-grid">
           <div className="kpi-cell">
-            <span className="metric-label">Active Run Rate (OLS)</span>
-            <span
-              className={`kpi-value mono ${
+            <span className="metric-label">Average rate</span>
+            <MetricNumber
+              className={`kpi-hero ${
                 inSpec === true ? 'good' : inSpec === false ? 'out' : ''
               }`}
-            >
-              {formatSignedRate(bestRate)}
-            </span>
+              value={formatSignedNumber(bestRate)}
+              unit="s/d"
+            />
             <span className="readout-sub">
               {inSpec === true
                 ? 'In spec'
@@ -132,11 +132,13 @@ export function WatchDetailView({
           </div>
 
           <div className="kpi-cell">
-            <span className="metric-label">Latest Offset</span>
-            <span className="kpi-value mono">
-              {latest ? formatSignedSeconds(latest.offsetSec) : '—'}
-            </span>
-            <span className="readout-sub">
+            <span className="metric-label">Latest offset</span>
+            <MetricNumber
+              className="kpi-value"
+              value={latest ? formatSignedNumber(latest.offsetSec) : '—'}
+              unit="s"
+            />
+            <span className="readout-sub num">
               {activeRun
                 ? `Run #${activeRun.runIndex + 1} · ${formatDuration(activeRun.totalElapsedDays * MS_PER_DAY)}`
                 : 'No active run'}
@@ -157,10 +159,10 @@ export function WatchDetailView({
         specMaxSpd={watch.specMaxSpd}
       />
 
-      {/* Rate by Orientation summary — borderless divided rows inside one card */}
+      {/* Rate by orientation summary — borderless divided rows inside one card */}
       {orientationSummaries.length > 0 && (
         <div className="card">
-          <h2 style={{ fontSize: '0.96rem', margin: '0 0 8px' }}>Rate by Orientation</h2>
+          <h2 className="card-heading">Rate by orientation</h2>
           <div className="orientation-summary-list">
             {orientationSummaries.map((item) => {
               const ok = isWithinSpec(item.weightedRateSpd, watch.specMinSpd, watch.specMaxSpd)
@@ -173,13 +175,13 @@ export function WatchDetailView({
                       {ok === true ? ' · In spec' : ok === false ? ' · Out of spec' : ''}
                     </span>
                   </div>
-                  <span
-                    className={`metric-value mono ${
+                  <MetricNumber
+                    className={`metric-value ${
                       ok === true ? 'good' : ok === false ? 'out' : ''
                     }`}
-                  >
-                    {formatSignedRate(item.weightedRateSpd)}
-                  </span>
+                    value={formatSignedNumber(item.weightedRateSpd)}
+                    unit="s/d"
+                  />
                 </div>
               )
             })}
@@ -189,13 +191,13 @@ export function WatchDetailView({
 
       {/* Measurement History grouped by runs (newest first) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2 style={{ fontSize: '0.96rem', margin: '4px 0 0' }}>
-          Measurement Log ({analysis.allEntries.length})
+        <h2 className="card-heading" style={{ margin: '4px 0 0' }}>
+          Measurement log ({analysis.allEntries.length})
         </h2>
 
         {analysis.runs.length === 0 ? (
           <div className="card">
-            <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
               No measurements logged yet. Tap &ldquo;Log New Measurement&rdquo; to record your
               baseline.
             </p>
@@ -208,10 +210,15 @@ export function WatchDetailView({
                   Run #{run.runIndex + 1} · {run.entries.length}{' '}
                   {run.entries.length === 1 ? 'reading' : 'readings'}
                 </span>
-                <span className="mono">
-                  {run.bestRateSpd !== null
-                    ? `OLS ${formatSignedRate(run.bestRateSpd)}`
-                    : 'Baseline only'}
+                <span className="num">
+                  {run.bestRateSpd !== null ? (
+                    <>
+                      Average{' '}
+                      <MetricNumber value={formatSignedNumber(run.bestRateSpd)} unit="s/d" />
+                    </>
+                  ) : (
+                    'Baseline only'
+                  )}
                 </span>
               </div>
 
@@ -226,7 +233,7 @@ export function WatchDetailView({
                       <div className="log-row-main">
                         <div className="log-row-left">
                           <span className="log-date">{formatDateTime(entry.referenceTimeMs)}</span>
-                          <span className="log-sub mono">
+                          <span className="log-sub num">
                             Watch {formatTimeHHMM(entry.watchTimeMs)}:00 · Ref{' '}
                             {formatTimeHHMMSS(entry.referenceTimeMs, true)}
                           </span>
@@ -247,22 +254,29 @@ export function WatchDetailView({
                         </div>
 
                         <div className="log-row-right">
-                          <span className="log-offset mono">
-                            {formatSignedSeconds(entry.offsetSec)}
-                          </span>
+                          <MetricNumber
+                            className="log-offset"
+                            value={formatSignedNumber(entry.offsetSec)}
+                            unit="s"
+                          />
                           {entry.deltaOffsetSec !== null && (
-                            <span
-                              className="log-delta mono"
+                            <MetricNumber
+                              className="log-delta"
+                              prefix="Δ "
+                              value={formatSignedNumber(entry.deltaOffsetSec)}
+                              unit="s"
                               title="Gain/loss since previous measurement"
-                            >
-                              Δ {formatSignedSeconds(entry.deltaOffsetSec)}
-                            </span>
+                            />
                           )}
-                          <span className="log-rate mono">
-                            {entry.intervalRateSpd !== null
-                              ? formatSignedRate(entry.intervalRateSpd)
-                              : 'Start of run'}
-                          </span>
+                          {entry.intervalRateSpd !== null ? (
+                            <MetricNumber
+                              className="log-rate"
+                              value={formatSignedNumber(entry.intervalRateSpd)}
+                              unit="s/d"
+                            />
+                          ) : (
+                            <span className="log-rate">Start of run</span>
+                          )}
                         </div>
                       </div>
 
@@ -292,7 +306,7 @@ export function WatchDetailView({
                         </button>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm mono"
+                          className="btn btn-ghost btn-sm num"
                           onClick={() =>
                             onUpdateMeasurement(entry.id, {
                               watchTimeMs: entry.watchTimeMs - MS_PER_MINUTE,
@@ -304,7 +318,7 @@ export function WatchDetailView({
                         </button>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm mono"
+                          className="btn btn-ghost btn-sm num"
                           onClick={() =>
                             onUpdateMeasurement(entry.id, {
                               watchTimeMs: entry.watchTimeMs + MS_PER_MINUTE,
@@ -323,7 +337,7 @@ export function WatchDetailView({
                             }
                           >
                             <Flag size={13} />
-                            {entry.isBaseline ? 'Unset Baseline' : 'Make Baseline'}
+                            {entry.isBaseline ? 'Unset baseline' : 'Make baseline'}
                           </button>
                         )}
                         <button
