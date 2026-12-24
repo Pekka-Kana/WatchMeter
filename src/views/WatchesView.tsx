@@ -1,5 +1,7 @@
-import { ChevronRight, Crosshair, Plus, Watch as WatchIcon } from 'lucide-react'
+import { ChevronRight, Plus, Watch as WatchIcon } from 'lucide-react'
 import { MetricNumber } from '../components/MetricNumber'
+import { SpecGauge } from '../components/SpecGauge'
+import { MeasureTickIcon } from '../components/TickRing'
 import {
   formatDuration,
   formatSignedNumber,
@@ -135,13 +137,19 @@ export function WatchesView({
                   </div>
                 </div>
 
+                <SpecGauge
+                  rateSpd={bestRate}
+                  specMinSpd={watch.specMinSpd}
+                  specMaxSpd={watch.specMaxSpd}
+                />
+
                 <div className="watch-card-actions">
                   <button
                     type="button"
                     className="btn btn-primary"
                     onClick={() => onSelectMeasure(watch.id)}
                   >
-                    <Crosshair size={16} />
+                    <MeasureTickIcon size={16} />
                     Measure
                   </button>
                   <button

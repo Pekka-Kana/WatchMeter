@@ -1,8 +1,10 @@
-import { ArrowLeft, Compass, Crosshair, Flag, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Compass, Flag, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { AccuracyChart } from '../components/AccuracyChart'
 import { MetricNumber } from '../components/MetricNumber'
 import { OrientationPicker } from '../components/OrientationPicker'
+import { SpecGauge } from '../components/SpecGauge'
+import { MeasureTickIcon } from '../components/TickRing'
 import {
   formatDuration,
   formatSignedNumber,
@@ -145,10 +147,17 @@ export function WatchDetailView({
             </span>
           </div>
         </div>
+        <div className="kpi-gauge-row">
+          <SpecGauge
+            rateSpd={bestRate}
+            specMinSpd={watch.specMinSpd}
+            specMaxSpd={watch.specMaxSpd}
+          />
+        </div>
       </div>
 
       <button type="button" className="btn btn-primary" onClick={onMeasure}>
-        <Crosshair size={16} />
+        <MeasureTickIcon size={16} />
         Log New Measurement
       </button>
 

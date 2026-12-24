@@ -1,14 +1,18 @@
-import { Clock, Crosshair, Watch } from 'lucide-react'
+import { Clock, Watch } from 'lucide-react'
+import type { ComponentType } from 'react'
 import type { AppTab } from '../types'
+import { MeasureTickIcon } from './TickRing'
 
 interface BottomNavProps {
   activeTab: AppTab
   onChange: (tab: AppTab) => void
 }
 
-const ITEMS: Array<{ id: AppTab; label: string; Icon: typeof Watch }> = [
+type NavIcon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>
+
+const ITEMS: Array<{ id: AppTab; label: string; Icon: NavIcon }> = [
   { id: 'watches', label: 'Watches', Icon: Watch },
-  { id: 'measure', label: 'Measure', Icon: Crosshair },
+  { id: 'measure', label: 'Measure', Icon: MeasureTickIcon },
   { id: 'clock', label: 'Clock', Icon: Clock },
 ]
 

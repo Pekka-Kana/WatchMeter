@@ -2,6 +2,7 @@ import { ArrowRight, CheckCircle2, Plus, RotateCcw, Undo2, Watch as WatchIcon } 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { MetricNumber } from '../components/MetricNumber'
 import { OrientationPicker } from '../components/OrientationPicker'
+import { TickRing } from '../components/TickRing'
 import { useWakeLock } from '../hooks/useWakeLock'
 import {
   formatSignedNumber,
@@ -339,18 +340,26 @@ export function MeasureView({
             onPointerDown={handlePointerDown}
             onKeyDown={handleKeyDown}
           >
-            <span className="tap-trigger-kicker">
-              {isCoolingDown
-                ? 'Reading saved'
-                : effectiveBaseline
-                  ? 'Baseline capture'
-                  : 'Log measurement'}
-            </span>
-            <span className="tap-trigger-main">
-              {isCoolingDown ? 'Captured' : 'Tap when the second hand hits 12'}
-            </span>
-            <span className="tap-trigger-sub num">
-              Watch shows {formatTimeHHMM(targetWatchTimeMs)}:00
+            <TickRing
+              nowMs={nowMs}
+              dialFill="#111210"
+              compact
+              className="tap-trigger-ring"
+            />
+            <span className="tap-trigger-copy">
+              <span className="tap-trigger-kicker">
+                {isCoolingDown
+                  ? 'Reading saved'
+                  : effectiveBaseline
+                    ? 'Baseline capture'
+                    : 'Log measurement'}
+              </span>
+              <span className="tap-trigger-main">
+                {isCoolingDown ? 'Captured' : 'Tap when the second hand hits 12'}
+              </span>
+              <span className="tap-trigger-sub num">
+                Watch shows {formatTimeHHMM(targetWatchTimeMs)}:00
+              </span>
             </span>
           </button>
         </div>

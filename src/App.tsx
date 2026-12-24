@@ -1,7 +1,7 @@
-import { Compass } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BottomNav } from './components/BottomNav'
 import { SyncBadge } from './components/SyncBadge'
+import { BrandTickMark } from './components/TickRing'
 import { WatchFormModal } from './components/WatchFormModal'
 import { useTimeSync } from './hooks/useTimeSync'
 import { useWatches, type WatchInput } from './hooks/useWatches'
@@ -75,7 +75,7 @@ export function App() {
       <header className="app-header">
         <div className="app-brand">
           <div className="app-brand-mark" aria-hidden="true">
-            <Compass size={16} />
+            <BrandTickMark size={18} />
           </div>
           <span className="app-brand-title">WatchMeter</span>
         </div>
