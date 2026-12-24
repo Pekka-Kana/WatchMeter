@@ -175,7 +175,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
               y={specTopY}
               width={PLOT_W}
               height={Math.max(2, specBottomY - specTopY)}
-              fill="rgba(52, 199, 137, 0.13)"
+              fill="var(--status-good-dim)"
             />
           )}
 
@@ -273,8 +273,8 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                 ? '#6B6A64'
                 : mode === 'rate'
                   ? inSpec
-                    ? '#34c789'
-                    : '#E07A4B'
+                    ? 'var(--status-good)'
+                    : 'var(--status-out)'
                   : '#ECEAE4'
 
               if (isOffScale) {
@@ -365,7 +365,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                 width="14"
                 height="8"
                 rx="1"
-                fill="rgba(52, 199, 137, 0.28)"
+                fill="var(--status-good-band)"
               />
             </svg>
             Spec ({specMinSpd > 0 ? `+${specMinSpd}` : specMinSpd} to{' '}
@@ -409,7 +409,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
         {hasInScaleOutOfSpec && (
           <span className="legend-item">
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <circle cx="5" cy="5" r="3.5" fill="#E07A4B" />
+              <circle cx="5" cy="5" r="3.5" fill="var(--status-out)" />
             </svg>
             Out of spec
           </span>
@@ -420,7 +420,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
               <polygon
                 points="5,9 1,2 9,2"
-                fill={mode === 'rate' ? '#E07A4B' : '#ECEAE4'}
+                fill={mode === 'rate' ? 'var(--status-out)' : '#ECEAE4'}
               />
             </svg>
             Off-scale ({offScaleCount})

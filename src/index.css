@@ -14,11 +14,13 @@
   --text-secondary: #A3A199;
   --text-nav-inactive: #8E8C84; /* >= 5.2:1 on #111210 */
 
-  /* Precision status colours */
-  --status-good: #34c789;
-  --status-good-dim: rgba(52, 199, 137, 0.14);
-  --status-out: #E07A4B;
-  --status-out-dim: rgba(224, 122, 75, 0.15);
+  /* Precision status colours: pale champagne yellow (in spec) & pewter gray (out of spec) */
+  --status-good: #E8DC9F;
+  --status-good-dim: rgba(232, 220, 159, 0.13);
+  --status-good-band: rgba(232, 220, 159, 0.24);
+  --status-out: #B8B7B0;
+  --status-out-dim: rgba(184, 183, 176, 0.12);
+  --status-out-border: rgba(184, 183, 176, 0.28);
   --status-bad: #D96565;
   --status-bad-dim: rgba(217, 101, 101, 0.14);
 
@@ -367,6 +369,7 @@ select:focus-visible {
 .chip-out {
   background: var(--status-out-dim);
   color: var(--status-out);
+  border: 1px solid var(--status-out-border);
 }
 
 .chip-bad {

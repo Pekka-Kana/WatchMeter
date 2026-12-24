@@ -23,7 +23,7 @@ export function SpecGauge({ rateSpd, specMinSpd, specMaxSpd }: SpecGaugeProps) {
   const markerX = model.markerPct !== null ? xAt(model.markerPct) : null
 
   const isInSpec = model.status === 'in-spec'
-  const markerColor = isInSpec ? '#34c789' : '#E07A4B'
+  const markerColor = isInSpec ? 'var(--status-good)' : 'var(--status-out)'
   const showCenterZero = specMinSpd < 0 && specMaxSpd > 0
 
   const leftTag =
@@ -64,7 +64,7 @@ export function SpecGauge({ rateSpd, specMinSpd, specMaxSpd }: SpecGaugeProps) {
           width={Math.max(2, specX2 - specX1)}
           height={6}
           rx={1.5}
-          fill="rgba(52, 199, 137, 0.24)"
+          fill="var(--status-good-band)"
         />
 
         {/* Spec boundary ticks */}
@@ -73,8 +73,8 @@ export function SpecGauge({ rateSpd, specMinSpd, specMaxSpd }: SpecGaugeProps) {
           y1={TRACK_Y - 6}
           x2={specX1}
           y2={TRACK_Y + 6}
-          stroke="#34c789"
-          strokeOpacity="0.7"
+          stroke="var(--status-good)"
+          strokeOpacity="0.65"
           strokeWidth="1.25"
         />
         <line
@@ -82,8 +82,8 @@ export function SpecGauge({ rateSpd, specMinSpd, specMaxSpd }: SpecGaugeProps) {
           y1={TRACK_Y - 6}
           x2={specX2}
           y2={TRACK_Y + 6}
-          stroke="#34c789"
-          strokeOpacity="0.7"
+          stroke="var(--status-good)"
+          strokeOpacity="0.65"
           strokeWidth="1.25"
         />
 
