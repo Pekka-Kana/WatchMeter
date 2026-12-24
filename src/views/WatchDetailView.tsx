@@ -118,13 +118,15 @@ export function WatchDetailView({
           <div className="kpi-cell">
             <span className="metric-label">Average rate</span>
             <MetricNumber
-              className={`kpi-hero ${
-                inSpec === true ? 'good' : inSpec === false ? 'out' : ''
-              }`}
+              className="kpi-hero"
               value={formatSignedNumber(bestRate)}
               unit="s/d"
             />
-            <span className="readout-sub">
+            <span
+              className={`readout-sub ${
+                inSpec === true ? 'status-good' : inSpec === false ? 'status-out' : ''
+              }`}
+            >
               {inSpec === true
                 ? 'In spec'
                 : inSpec === false
@@ -181,13 +183,12 @@ export function WatchDetailView({
                     <span className="orientation-summary-name">{item.label}</span>
                     <span className="readout-sub">
                       {item.count} {item.count === 1 ? 'log' : 'logs'}
-                      {ok === true ? ' · In spec' : ok === false ? ' · Out of spec' : ''}
+                      {ok === true && <span className="status-good"> · In spec</span>}
+                      {ok === false && <span className="status-out"> · Out of spec</span>}
                     </span>
                   </div>
                   <MetricNumber
-                    className={`metric-value ${
-                      ok === true ? 'good' : ok === false ? 'out' : ''
-                    }`}
+                    className="metric-value"
                     value={formatSignedNumber(item.weightedRateSpd)}
                     unit="s/d"
                   />

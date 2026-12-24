@@ -4,9 +4,11 @@
   --bg-surface: #1A1B18;
   --bg-control: #232420;
   --bg-control-hover: #2A2B26;
+  --bg-control-prominent: #2E2F2A;
 
   --border-divider: #2E2F2B;
   --border-control: #3C3D38;
+  --border-control-prominent: #7E7C74;
 
   --text-primary: #ECEAE4;
   --text-secondary: #A3A199;
@@ -285,14 +287,14 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background: var(--text-primary);
-  color: var(--bg-base);
-  border: 1px solid var(--text-primary);
+  background: var(--bg-control-prominent);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control-prominent);
 }
 
 .btn-primary:hover {
-  background: #DCD9D1;
-  border-color: #DCD9D1;
+  background: #363731;
+  border-color: var(--text-secondary);
 }
 
 .btn-secondary {
@@ -469,14 +471,18 @@ select:focus-visible {
 .metric-hero.good,
 .metric-value.good,
 .kpi-hero.good,
-.kpi-value.good {
+.kpi-value.good,
+.readout-sub.status-good,
+.status-good {
   color: var(--status-good);
 }
 
 .metric-hero.out,
 .metric-value.out,
 .kpi-hero.out,
-.kpi-value.out {
+.kpi-value.out,
+.readout-sub.status-out,
+.status-out {
   color: var(--status-out);
 }
 

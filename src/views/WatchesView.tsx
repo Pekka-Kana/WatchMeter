@@ -116,9 +116,7 @@ export function WatchesView({
                   <div className="metric-cell metric-cell-primary">
                     <span className="metric-label">Average rate</span>
                     <MetricNumber
-                      className={`metric-hero ${
-                        inSpec === true ? 'good' : inSpec === false ? 'out' : ''
-                      }`}
+                      className="metric-hero"
                       value={formatSignedNumber(bestRate)}
                       unit="s/d"
                     />
