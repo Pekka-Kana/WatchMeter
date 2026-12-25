@@ -1,7 +1,8 @@
 import { X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import type { WatchInput } from '../hooks/useWatches'
 import { DEFAULT_SPEC_MAX_SPD, DEFAULT_SPEC_MIN_SPD } from '../lib/accuracy'
+import { parseSpecBounds } from '../lib/specGauge'
 import type { Watch } from '../types'
 
 interface WatchFormModalProps {
@@ -25,6 +26,18 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
   const [specMax, setSpecMax] = useState(String(initial?.specMaxSpd ?? DEFAULT_SPEC_MAX_SPD))
   const [error, setError] = useState<string | null>(null)
 
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
+
+  // A native modal dialog traps focus, handles Escape and returns focus when closed.
+  // Layout effect: close() must run before React removes the element, or focus is lost.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    nameInputRef.current?.focus()
+    return () => dialog?.close()
+  }, [])
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const trimmed = name.trim()
@@ -32,22 +45,28 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
       setError('Please enter a watch name.')
       return
     }
-    const minNum = Number(specMin)
-    const maxNum = Number(specMax)
-    if (!Number.isFinite(minNum) || !Number.isFinite(maxNum) || minNum >= maxNum) {
-      setError('Lower spec bound must be less than upper spec bound.')
+    const spec = parseSpecBounds(specMin, specMax)
+    if (!spec) {
+      setError('Enter both spec bounds, with the lower one less than the upper one.')
       return
     }
     onSave({
       name: trimmed,
       caliber: caliber.trim() || undefined,
-      specMinSpd: minNum,
-      specMaxSpd: maxNum,
+      ...spec,
     })
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="watch-modal-title">
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop"
+      aria-labelledby="watch-modal-title"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+    >
       <form className="modal-panel" onSubmit={handleSubmit}>
         <div className="modal-header">
           <h2 id="watch-modal-title">{initial ? 'Edit Watch' : 'Add Watch'}</h2>
@@ -75,7 +94,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
               setName(e.target.value)
               setError(null)
             }}
-            autoFocus
+            ref={nameInputRef}
             required
           />
         </div>
@@ -146,7 +165,7 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
         </div>
 
         {error && (
-          <p style={{ color: 'var(--status-bad)', fontSize: '0.82rem', margin: 0 }}>{error}</p>
+          <p role="alert" style={{ color: 'var(--status-bad)', fontSize: '0.82rem', margin: 0 }}>{error}</p>
         )}
 
         <div className="modal-footer">
@@ -158,6 +177,6 @@ export function WatchFormModal({ initial, onSave, onClose }: WatchFormModalProps
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
   )
 }

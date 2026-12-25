@@ -1,4 +1,4 @@
-import { ArrowLeft, Compass, Flag, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Compass, Flag, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { AccuracyChart } from '../components/AccuracyChart'
 import { MetricNumber } from '../components/MetricNumber'
@@ -14,8 +14,11 @@ import {
   isWithinSpec,
   MS_PER_DAY,
   MS_PER_MINUTE,
+  rateDecimalsForSpec,
   summarizeRatesByOrientation,
+  type DeletedMeasurement,
 } from '../lib/accuracy'
+import { formatSpecRange } from '../lib/specGauge'
 import type { Watch, WatchAnalysis, WatchOrientation } from '../types'
 
 interface WatchDetailViewProps {
@@ -29,7 +32,8 @@ interface WatchDetailViewProps {
     measurementId: string,
     patch: { watchTimeMs?: number; isBaseline?: boolean; orientation?: WatchOrientation },
   ) => void
-  onDeleteMeasurement: (measurementId: string) => void
+  onDeleteMeasurement: (measurementId: string) => DeletedMeasurement | null
+  onUndoDelete: (deleted: DeletedMeasurement) => void
 }
 
 function formatDateTime(ms: number): string {
@@ -50,12 +54,15 @@ export function WatchDetailView({
   onDeleteWatch,
   onUpdateMeasurement,
   onDeleteMeasurement,
+  onUndoDelete,
 }: WatchDetailViewProps) {
   const [editingOrientationId, setEditingOrientationId] = useState<string | null>(null)
+  const [lastDeleted, setLastDeleted] = useState<DeletedMeasurement | null>(null)
 
   const activeRun = analysis.activeRun
   const latest = analysis.latestMeasurement
   const bestRate = activeRun?.bestRateSpd ?? null
+  const rateDecimals = rateDecimalsForSpec(watch.specMinSpd, watch.specMaxSpd)
   const inSpec = isWithinSpec(bestRate, watch.specMinSpd, watch.specMaxSpd)
   const orientationSummaries = summarizeRatesByOrientation(analysis.allEntries)
 
@@ -85,8 +92,7 @@ export function WatchDetailView({
             <h1>{watch.name}</h1>
             <p className="watch-meta num" style={{ margin: '2px 0 0' }}>
               {watch.caliber ? `${watch.caliber} · ` : ''}
-              {watch.specMinSpd > 0 ? `+${watch.specMinSpd}` : watch.specMinSpd} to +
-              {watch.specMaxSpd} s/d
+              {formatSpecRange(watch.specMinSpd, watch.specMaxSpd)}
             </p>
           </div>
         </div>
@@ -119,7 +125,7 @@ export function WatchDetailView({
             <span className="metric-label">Average rate</span>
             <MetricNumber
               className="kpi-hero"
-              value={formatSignedNumber(bestRate)}
+              value={formatSignedNumber(bestRate, rateDecimals)}
               unit="s/d"
             />
             <span
@@ -131,7 +137,7 @@ export function WatchDetailView({
                 ? 'In spec'
                 : inSpec === false
                   ? 'Out of spec'
-                  : 'Needs ≥2 readings'}
+                  : 'Needs readings ≥12 h apart'}
             </span>
           </div>
 
@@ -189,7 +195,7 @@ export function WatchDetailView({
                   </div>
                   <MetricNumber
                     className="metric-value"
-                    value={formatSignedNumber(item.weightedRateSpd)}
+                    value={formatSignedNumber(item.weightedRateSpd, rateDecimals)}
                     unit="s/d"
                   />
                 </div>
@@ -204,6 +210,28 @@ export function WatchDetailView({
         <h2 className="card-heading" style={{ margin: '4px 0 0' }}>
           Measurement log ({analysis.allEntries.length})
         </h2>
+
+        <div role="status">
+          {lastDeleted && (
+            <div className="undo-bar">
+              <span>
+                Reading deleted
+                {lastDeleted.promotedId ? '. The next one is now the baseline' : ''}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  onUndoDelete(lastDeleted)
+                  setLastDeleted(null)
+                }}
+              >
+                <Undo2 size={14} />
+                Undo
+              </button>
+            </div>
+          )}
+        </div>
 
         {analysis.runs.length === 0 ? (
           <div className="card">
@@ -224,8 +252,10 @@ export function WatchDetailView({
                   {run.bestRateSpd !== null ? (
                     <>
                       Average{' '}
-                      <MetricNumber value={formatSignedNumber(run.bestRateSpd)} unit="s/d" />
+                      <MetricNumber value={formatSignedNumber(run.bestRateSpd, rateDecimals)} unit="s/d" />
                     </>
+                  ) : run.entries.length > 1 ? (
+                    'Under 12 h'
                   ) : (
                     'Baseline only'
                   )}
@@ -281,7 +311,7 @@ export function WatchDetailView({
                           {entry.intervalRateSpd !== null ? (
                             <MetricNumber
                               className="log-rate"
-                              value={formatSignedNumber(entry.intervalRateSpd)}
+                              value={formatSignedNumber(entry.intervalRateSpd, rateDecimals)}
                               unit="s/d"
                             />
                           ) : (
@@ -354,7 +384,7 @@ export function WatchDetailView({
                           type="button"
                           className="btn btn-ghost btn-sm"
                           style={{ color: 'var(--status-bad)' }}
-                          onClick={() => onDeleteMeasurement(entry.id)}
+                          onClick={() => setLastDeleted(onDeleteMeasurement(entry.id))}
                           aria-label="Delete measurement"
                         >
                           <Trash2 size={14} />

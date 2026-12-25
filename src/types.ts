@@ -29,6 +29,8 @@ export interface TimeSyncState {
    */
   syncedAtWallMs: number | null
   errorMessage?: string
+  /** True after the clock anchor broke (device slept); readings must wait for the re-sync */
+  awaitingResync?: boolean
 }
 
 export interface Watch {
@@ -97,7 +99,7 @@ export interface WatchRun {
   totalDriftSec: number
   cumulativeRateSpd: number | null
   olsRateSpd: number | null
-  /** Primary displayed rate: OLS best-fit (matches cumulative for 2 points) */
+  /** Primary displayed rate: OLS best-fit (matches cumulative for 2 points), null until the run spans 12 h */
   bestRateSpd: number | null
   latestOffsetSec: number
 }

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { computeChartScale, formatAxisTick, formatOffScaleValue } from '../lib/chartScale'
+import { formatSpecRange } from '../lib/specGauge'
 import type { WatchRun } from '../types'
 
 interface AccuracyChartProps {
@@ -368,8 +369,7 @@ export function AccuracyChart({ runs, specMinSpd, specMaxSpd }: AccuracyChartPro
                 fill="var(--status-good-band)"
               />
             </svg>
-            Spec ({specMinSpd > 0 ? `+${specMinSpd}` : specMinSpd} to{' '}
-            {specMaxSpd > 0 ? `+${specMaxSpd}` : specMaxSpd} s/d)
+            Spec ({formatSpecRange(specMinSpd, specMaxSpd)})
           </span>
         )}
 

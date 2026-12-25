@@ -76,6 +76,22 @@ export function computeSpecGauge(
   }
 }
 
+/** Read the two spec fields. Null when either is blank, not a number, or they're out of order. */
+export function parseSpecBounds(
+  minText: string,
+  maxText: string,
+): { specMinSpd: number; specMaxSpd: number } | null {
+  if (!minText.trim() || !maxText.trim()) return null
+  const specMinSpd = Number(minText)
+  const specMaxSpd = Number(maxText)
+  if (!Number.isFinite(specMinSpd) || !Number.isFinite(specMaxSpd)) return null
+  return specMinSpd < specMaxSpd ? { specMinSpd, specMaxSpd } : null
+}
+
+export function formatSpecRange(specMinSpd: number, specMaxSpd: number): string {
+  return `${formatSpecBound(specMinSpd)} to ${formatSpecBound(specMaxSpd)} s/d`
+}
+
 export function formatSpecBound(val: number): string {
   if (val === 0) return '0'
   const sign = val > 0 ? '+' : '−'

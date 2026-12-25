@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react'
+import { getUncertaintyMs } from '../lib/timeSync'
 import type { TimeSyncState } from '../types'
 
 interface SyncBadgeProps {
@@ -11,14 +12,15 @@ export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
   const isHttpSynced = syncState.status === 'synced' && syncState.sourceKind === 'http'
   const isFallback = !isSyncing && !isHttpSynced
 
+  const uncertaintyMs = getUncertaintyMs(syncState) ?? '?'
   const ariaLabel = isSyncing
     ? 'Syncing reference time'
     : isHttpSynced
-      ? `Synced ±${syncState.uncertaintyMs ?? '?'} ms. Tap to re-sync.`
+      ? `Synced ±${uncertaintyMs} ms. Tap to re-sync.`
       : 'Device clock. Tap to retry network sync.'
 
   const title = isHttpSynced
-    ? `Synced via HTTP API (${syncState.providerName}, RTT ${syncState.rttMs} ms, device offset ${syncState.deviceOffsetMs >= 0 ? '+' : ''}${syncState.deviceOffsetMs} ms). Tap to re-sync.`
+    ? `Synced via HTTP API (${syncState.providerName}, RTT ${syncState.rttMs} ms, device offset ${syncState.deviceOffsetMs >= 0 ? '+' : ''}${syncState.deviceOffsetMs} ms). ${syncState.errorMessage ? `${syncState.errorMessage}. ` : ''}Tap to re-sync.`
     : `${syncState.errorMessage ?? 'Using device clock'}. Tap to retry network sync.`
 
   return (
@@ -35,7 +37,7 @@ export function SyncBadge({ syncState, onResync }: SyncBadgeProps) {
           'Syncing…'
         ) : isHttpSynced ? (
           <>
-            Synced ±{syncState.uncertaintyMs ?? '?'}
+            Synced ±{uncertaintyMs}
             <span className="num-unit"> ms</span>
           </>
         ) : (

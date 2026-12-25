@@ -13,28 +13,39 @@ export interface TimeProvider {
   id: string
   name: string
   url: string
-  precisionPenaltyMs: number
-  parseResponse: (text: string) => number | null
+  parseResponse: (text: string) => ParsedTime | null
+}
+
+export interface ParsedTime {
+  utcMs: number
+  /** Server only reported whole seconds; utcMs is corrected to the midpoint of that second */
+  isWholeSecond: boolean
+}
+
+/** Half-width of the error when a server only reports whole seconds */
+const WHOLE_SECOND_PENALTY_MS = 500
+
+/** Parse an ISO timestamp, noting whether it carries sub-second precision. */
+function parseIsoTime(iso: string): ParsedTime | null {
+  // Trim sub-millisecond digits so Date.parse handles it reliably across engines
+  const ms = Date.parse(iso.replace(/(\.\d{3})\d+/, '$1'))
+  if (!Number.isFinite(ms)) return null
+  const isWholeSecond = !/:\d{2}\.\d+/.test(iso)
+  return { utcMs: isWholeSecond ? ms + WHOLE_SECOND_PENALTY_MS : ms, isWholeSecond }
 }
 
 /**
  * Parse https://gettimeapi.dev/v1/time?timezone=UTC
  * Uses date + time fields for microsecond precision (iso8601 is truncated to whole seconds).
  */
-export function parseGetTimeApi(text: string): number | null {
+export function parseGetTimeApi(text: string): ParsedTime | null {
   try {
     const data = JSON.parse(text) as { date?: string; time?: string; iso8601?: string }
     if (data.date && data.time) {
-      // Trim sub-millisecond digits so Date.parse handles it reliably across engines
-      const normalizedTime = data.time.replace(/(\.\d{3})\d+$/, '$1')
-      const ms = Date.parse(`${data.date}T${normalizedTime}Z`)
-      if (Number.isFinite(ms)) return ms
+      const parsed = parseIsoTime(`${data.date}T${data.time}Z`)
+      if (parsed) return parsed
     }
-    if (data.iso8601) {
-      const ms = Date.parse(data.iso8601)
-      if (Number.isFinite(ms)) return ms
-    }
-    return null
+    return data.iso8601 ? parseIsoTime(data.iso8601) : null
   } catch {
     return null
   }
@@ -44,14 +55,11 @@ export function parseGetTimeApi(text: string): number | null {
  * Parse https://time.now/developer/api/timezone/Etc/UTC
  * Uses utc_datetime with microsecond precision.
  */
-export function parseTimeNow(text: string): number | null {
+export function parseTimeNow(text: string): ParsedTime | null {
   try {
     const data = JSON.parse(text) as { utc_datetime?: string; datetime?: string }
     const raw = data.utc_datetime ?? data.datetime
-    if (!raw) return null
-    const normalized = raw.replace(/(\.\d{3})\d+/, '$1')
-    const ms = Date.parse(normalized)
-    return Number.isFinite(ms) ? ms : null
+    return raw ? parseIsoTime(raw) : null
   } catch {
     return null
   }
@@ -61,7 +69,7 @@ export function parseTimeNow(text: string): number | null {
  * Parse Cloudflare /cdn-cgi/trace response (ts=1798008357.000).
  * When fractional part is .000 (whole-second truncated), adds +500 ms midpoint correction.
  */
-export function parseCloudflareTrace(text: string): { utcMs: number; isWholeSecond: boolean } | null {
+export function parseCloudflareTrace(text: string): ParsedTime | null {
   const match = text.match(/^ts=(\d+)(?:\.(\d+))?$/m)
   if (!match) return null
   const wholeSec = Number(match[1])
@@ -77,22 +85,19 @@ export const DEFAULT_TIME_PROVIDERS: TimeProvider[] = [
     id: 'gettimeapi',
     name: 'gettimeapi.dev',
     url: 'https://gettimeapi.dev/v1/time?timezone=UTC',
-    precisionPenaltyMs: 0,
     parseResponse: parseGetTimeApi,
   },
   {
     id: 'timenow',
     name: 'time.now',
     url: 'https://time.now/developer/api/timezone/Etc/UTC',
-    precisionPenaltyMs: 0,
     parseResponse: parseTimeNow,
   },
   {
     id: 'cloudflare',
     name: 'Cloudflare Edge',
     url: 'https://1.1.1.1/cdn-cgi/trace',
-    precisionPenaltyMs: 500,
-    parseResponse: (text) => parseCloudflareTrace(text)?.utcMs ?? null,
+    parseResponse: parseCloudflareTrace,
   },
 ]
 
@@ -127,7 +132,10 @@ export function selectBestSample(samples: TimeProbeSample[]): {
     perfBaseUtcMs: chosen.perfBaseUtcMs,
     wallOffsetMs: chosen.wallOffsetMs,
     bestRttMs: Math.round(minRtt),
-    uncertaintyMs: Math.max(5, Math.round(minRtt / 2 + chosen.precisionPenaltyMs)),
+    uncertaintyMs: Math.max(
+      5,
+      Math.round(minRtt / 2 + Math.max(...good.map((s) => s.precisionPenaltyMs))),
+    ),
   }
 }
 
@@ -149,8 +157,9 @@ async function probeOnce(
     const text = await response.text()
     const t1Perf = performance.now()
     const wallAtT1 = Date.now()
-    const serverUtcMs = provider.parseResponse(text)
-    if (serverUtcMs === null) return null
+    const parsed = provider.parseResponse(text)
+    if (parsed === null) return null
+    const serverUtcMs = parsed.utcMs
 
     const rttMs = Math.max(0, t1Perf - t0Perf)
     const estimatedUtcAtT1 = serverUtcMs + rttMs / 2
@@ -159,7 +168,7 @@ async function probeOnce(
       rttMs,
       perfBaseUtcMs: estimatedUtcAtT1 - t1Perf,
       wallOffsetMs: estimatedUtcAtT1 - wallAtT1,
-      precisionPenaltyMs: provider.precisionPenaltyMs,
+      precisionPenaltyMs: parsed.isWholeSecond ? WHOLE_SECOND_PENALTY_MS : 0,
     }
   } catch {
     return null
@@ -185,8 +194,56 @@ export function createDeviceFallbackState(errorMessage?: string): TimeSyncState 
   }
 }
 
+/** performance.now() and Date.now() may disagree by this much before the anchor is distrusted */
+const MAX_CLOCK_DIVERGENCE_MS = 250
+/** How long a good sync may be kept when re-syncing fails */
+export const MAX_SYNC_AGE_MS = 60 * 60 * 1000
+/** Allowance for oscillator drift since the last sync (50 ppm) */
+const OSCILLATOR_DRIFT = 50e-6
+
+/**
+ * performance.now() can stop while a device sleeps, which leaves the monotonic anchor
+ * behind real time. Date.now() keeps going, so a gap between the two exposes it.
+ */
+export function isAnchorBroken(
+  sync: TimeSyncState,
+  perfNow: number = performance.now(),
+  wallNow: number = Date.now(),
+): boolean {
+  if (sync.syncedAtPerfMs === null || sync.syncedAtWallMs === null) return false
+  const perfElapsed = perfNow - sync.syncedAtPerfMs
+  const wallElapsed = wallNow - sync.syncedAtWallMs
+  return Math.abs(wallElapsed - perfElapsed) > MAX_CLOCK_DIVERGENCE_MS
+}
+
+/** Keep a still-valid network sync when a re-sync attempt could only offer the device clock. */
+export function resolveSyncResult(
+  prev: TimeSyncState,
+  next: TimeSyncState,
+  perfNow: number = performance.now(),
+  wallNow: number = Date.now(),
+): TimeSyncState {
+  const prevIsUsable =
+    prev.sourceKind === 'http' &&
+    prev.syncedAtPerfMs !== null &&
+    perfNow - prev.syncedAtPerfMs < MAX_SYNC_AGE_MS &&
+    !isAnchorBroken(prev, perfNow, wallNow)
+  if (next.sourceKind === 'http' || !prevIsUsable) return next
+  return { ...prev, status: 'synced', errorMessage: 'Re-sync failed — keeping the last sync' }
+}
+
+/** Sync uncertainty including possible clock drift since the sync completed. */
+export function getUncertaintyMs(
+  sync: TimeSyncState,
+  perfNow: number = performance.now(),
+): number | null {
+  if (sync.uncertaintyMs === null || sync.syncedAtPerfMs === null) return sync.uncertaintyMs
+  return Math.round(sync.uncertaintyMs + Math.max(0, perfNow - sync.syncedAtPerfMs) * OSCILLATOR_DRIFT)
+}
+
 /**
  * Synchronize browser monotonic clock against the first reachable HTTPS time provider.
+ * A provider that only reports whole seconds is used only if no precise one answers.
  * Performs 1 warm-up fetch (connection reuse) + 3 measurement probes for RTT filtering.
  */
 export async function syncReferenceTime(
@@ -196,7 +253,11 @@ export async function syncReferenceTime(
     return createDeviceFallbackState('Offline — using device clock')
   }
 
+  let coarse: TimeSyncState | null = null
+
   for (const provider of providers) {
+    const startPerf = performance.now()
+    const startWall = Date.now()
     // Warm-up request establishes TLS/HTTP2 so subsequent RTT probes reflect clean latency
     const warmup = await probeOnce(provider, 3500)
     if (!warmup) continue
@@ -212,7 +273,7 @@ export async function syncReferenceTime(
     if (!chosen) continue
 
     const nowPerf = performance.now()
-    return {
+    const state: TimeSyncState = {
       status: 'synced',
       sourceKind: 'http',
       providerName: provider.name,
@@ -223,8 +284,13 @@ export async function syncReferenceTime(
       syncedAtPerfMs: nowPerf,
       syncedAtWallMs: Date.now(),
     }
+    // Device slept or its clock was changed mid-probe: these samples can't be trusted
+    if (isAnchorBroken({ ...state, syncedAtPerfMs: startPerf, syncedAtWallMs: startWall })) continue
+    if (chosen.uncertaintyMs < WHOLE_SECOND_PENALTY_MS) return state
+    coarse ??= state
   }
 
+  if (coarse && !isAnchorBroken(coarse)) return coarse
   return createDeviceFallbackState('Time servers unreachable — using device clock')
 }
 

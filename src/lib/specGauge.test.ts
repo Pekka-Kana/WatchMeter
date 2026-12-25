@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeSpecGauge, formatSpecBound } from './specGauge'
+import { computeSpecGauge, formatSpecBound, formatSpecRange, parseSpecBounds } from './specGauge'
 
 describe('computeSpecGauge', () => {
   it('places the spec band across the central 25%–75% of the track and marks 0 accurately', () => {
@@ -51,5 +51,21 @@ describe('computeSpecGauge', () => {
     expect(formatSpecBound(0)).toBe('0')
     expect(formatSpecBound(6)).toBe('+6')
     expect(formatSpecBound(-0.5)).toBe('−0.5')
+  })
+})
+
+describe('formatSpecRange & parseSpecBounds', () => {
+  it('formats negative and zero upper bounds with one sign', () => {
+    expect(formatSpecRange(-10, -2)).toBe('−10 to −2 s/d')
+    expect(formatSpecRange(-4, 6)).toBe('−4 to +6 s/d')
+    expect(formatSpecRange(-3, 0)).toBe('−3 to 0 s/d')
+  })
+
+  it('rejects blank, invalid and reversed bounds', () => {
+    expect(parseSpecBounds('-4', '6')).toEqual({ specMinSpd: -4, specMaxSpd: 6 })
+    expect(parseSpecBounds('', '6')).toBeNull()
+    expect(parseSpecBounds('-4', ' ')).toBeNull()
+    expect(parseSpecBounds('x', '6')).toBeNull()
+    expect(parseSpecBounds('6', '-4')).toBeNull()
   })
 })

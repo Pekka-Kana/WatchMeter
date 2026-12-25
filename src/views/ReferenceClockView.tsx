@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { MetricNumber } from '../components/MetricNumber'
 import { TickRing } from '../components/TickRing'
 import { useWakeLock } from '../hooks/useWakeLock'
+import { getUncertaintyMs } from '../lib/timeSync'
 import type { TimeSyncState } from '../types'
 
 interface ReferenceClockViewProps {
@@ -73,7 +74,7 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
             <span className="metric-value">{syncState.providerName}</span>
             <span className="readout-sub num">
               {syncState.sourceKind === 'http'
-                ? `Accuracy ±${syncState.uncertaintyMs} ms`
+                ? `Accuracy ±${getUncertaintyMs(syncState)} ms`
                 : 'Offline / fallback'}
             </span>
           </div>

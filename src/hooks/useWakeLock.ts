@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createWakeLockHolder } from '../lib/wakeLock'
 
 /**
  * Keeps the screen awake (where supported by the browser, e.g. Android Chrome)
@@ -10,33 +11,16 @@ export function useWakeLock(active: boolean) {
       return
     }
 
-    let sentinel: WakeLockSentinel | null = null
-    let cancelled = false
-
-    const acquire = async () => {
-      try {
-        if (document.visibilityState !== 'visible' || cancelled) return
-        sentinel = await navigator.wakeLock.request('screen')
-      } catch {
-        // Wake lock can fail on low battery or unsupported contexts; ignore gracefully
-      }
+    const holder = createWakeLockHolder(() => navigator.wakeLock.request('screen'))
+    const acquireIfVisible = () => {
+      if (document.visibilityState === 'visible') void holder.acquire()
     }
 
-    void acquire()
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void acquire()
-      }
-    }
-    document.addEventListener('visibilitychange', handleVisibility)
-
+    acquireIfVisible()
+    document.addEventListener('visibilitychange', acquireIfVisible)
     return () => {
-      cancelled = true
-      document.removeEventListener('visibilitychange', handleVisibility)
-      if (sentinel) {
-        void sentinel.release().catch(() => {})
-      }
+      document.removeEventListener('visibilitychange', acquireIfVisible)
+      holder.stop()
     }
   }, [active])
 }

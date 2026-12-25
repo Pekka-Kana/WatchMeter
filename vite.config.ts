@@ -77,13 +77,6 @@ function thirdPartyLicensesPlugin(): Plugin {
       sections.push('')
     }
 
-    sections.push('------------------------------------------------------------------------')
-    sections.push('Web Fonts (loaded via Google Fonts)')
-    sections.push(
-      'Barlow Semi Condensed — SIL Open Font License 1.1 (https://fonts.google.com/specimen/Barlow+Semi+Condensed)',
-    )
-    sections.push('')
-
     return sections.join('\n')
   }
 

@@ -6,7 +6,9 @@ import {
   formatDuration,
   formatSignedNumber,
   isWithinSpec,
+  rateDecimalsForSpec,
 } from '../lib/accuracy'
+import { formatSpecRange } from '../lib/specGauge'
 import type { Watch, WatchAnalysis } from '../types'
 
 interface WatchesViewProps {
@@ -71,7 +73,7 @@ export function WatchesView({
             let badgeLabel = 'No readings'
             let badgeClass = 'chip-neutral'
             if (latest && bestRate === null) {
-              badgeLabel = 'Baseline set'
+              badgeLabel = activeRun && activeRun.entries.length > 1 ? 'Under 12 h' : 'Baseline set'
               badgeClass = 'chip-active'
             } else if (inSpec === true) {
               badgeLabel = 'In spec'
@@ -105,8 +107,7 @@ export function WatchesView({
                     <h2 className="watch-name">{watch.name}</h2>
                     <p className="watch-meta num">
                       {watch.caliber ? `${watch.caliber} · ` : ''}
-                      Spec {watch.specMinSpd > 0 ? `+${watch.specMinSpd}` : watch.specMinSpd} to +
-                      {watch.specMaxSpd} s/d
+                      Spec {formatSpecRange(watch.specMinSpd, watch.specMaxSpd)}
                     </p>
                   </div>
                   <span className={`chip ${badgeClass}`}>{badgeLabel}</span>
@@ -117,7 +118,10 @@ export function WatchesView({
                     <span className="metric-label">Average rate</span>
                     <MetricNumber
                       className="metric-hero"
-                      value={formatSignedNumber(bestRate)}
+                      value={formatSignedNumber(
+                        bestRate,
+                        rateDecimalsForSpec(watch.specMinSpd, watch.specMaxSpd),
+                      )}
                       unit="s/d"
                     />
                   </div>

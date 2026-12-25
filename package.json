@@ -2,6 +2,7 @@
   "name": "watchmeter",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -25,5 +27,10 @@
     "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.12"
+    }
   }
 }

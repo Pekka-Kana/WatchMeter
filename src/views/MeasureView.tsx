@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, Plus, RotateCcw, Undo2, Watch as WatchIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { MetricNumber } from '../components/MetricNumber'
 import { OrientationPicker } from '../components/OrientationPicker'
 import { TickRing } from '../components/TickRing'
@@ -10,8 +10,10 @@ import {
   formatTimeHHMMSS,
   getOrientationLabel,
   MS_PER_MINUTE,
+  rateDecimalsForSpec,
   suggestTargetWatchTimeMs,
 } from '../lib/accuracy'
+import { getUncertaintyMs } from '../lib/timeSync'
 import type { Measurement, TimeSyncState, Watch, WatchAnalysis, WatchOrientation } from '../types'
 
 const CAPTURE_COOLDOWN_MS = 750
@@ -22,6 +24,8 @@ interface MeasureViewProps {
   analysesByWatchId: Map<string, WatchAnalysis>
   syncState: TimeSyncState
   getNowMs: () => number
+  /** False while the reference time can't be trusted (starts a re-sync if needed) */
+  ensureReliableTime: () => boolean
   onSelectWatch: (watchId: string) => void
   onAddWatch: () => void
   onCapture: (input: {
@@ -37,7 +41,7 @@ interface MeasureViewProps {
     measurementId: string,
     patch: { watchTimeMs?: number; orientation?: WatchOrientation },
   ) => void
-  onUndoMeasurement: (measurementId: string) => void
+  onUndoMeasurement: (measurementId: string) => unknown
   onOpenDetail: (watchId: string) => void
 }
 
@@ -47,6 +51,7 @@ export function MeasureView({
   analysesByWatchId,
   syncState,
   getNowMs,
+  ensureReliableTime,
   onSelectWatch,
   onAddWatch,
   onCapture,
@@ -119,6 +124,7 @@ export function MeasureView({
     if (!selectedWatch) return
     const nowPerf = performance.now()
     if (nowPerf - lastTriggerPerfRef.current < CAPTURE_COOLDOWN_MS) return
+    if (!ensureReliableTime()) return
     lastTriggerPerfRef.current = nowPerf
 
     // Capture reference time synchronously at exact pointerdown instant
@@ -139,7 +145,7 @@ export function MeasureView({
       watchTimeMs: capturedTargetMs,
       isBaseline: effectiveBaseline,
       timeSource: syncState.providerName,
-      syncUncertaintyMs: syncState.uncertaintyMs,
+      syncUncertaintyMs: getUncertaintyMs(syncState),
       orientation,
     })
 
@@ -173,6 +179,16 @@ export function MeasureView({
     }
   }
 
+  // Space activates a button on key-up in some browsers; the reading is already logged
+  const handleKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === ' ') e.preventDefault()
+  }
+
+  // Screen readers activate buttons with a bare click (detail 0) and no pointer events
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) triggerCapture()
+  }
+
   if (!selectedWatch) {
     return (
       <div className="card empty-state">
@@ -189,6 +205,9 @@ export function MeasureView({
     )
   }
 
+  const isAwaitingSync = syncState.awaitingResync === true
+  const isTapBlocked = isCoolingDown || isAwaitingSync
+  const rateDecimals = rateDecimalsForSpec(selectedWatch.specMinSpd, selectedWatch.specMaxSpd)
   const secondsUntilTarget = Math.round((targetWatchTimeMs - nowMs) / 1000)
   const capturedOrientationLabel = getOrientationLabel(lastCaptured?.orientation)
 
@@ -220,16 +239,18 @@ export function MeasureView({
             </span>
             <span className="readout-sub num">
               {syncState.sourceKind === 'http'
-                ? `${syncState.providerName} (±${syncState.uncertaintyMs} ms)`
+                ? `${syncState.providerName} (±${getUncertaintyMs(syncState)} ms)`
                 : 'Device clock (unverified)'}
             </span>
           </div>
           <div className="readout-cell">
-            <span className="readout-label">Average rate</span>
+            <span className="readout-label">
+              {activeRun && activeRun.bestRateSpd === null ? 'Latest offset' : 'Average rate'}
+            </span>
             {activeRun?.bestRateSpd !== null && activeRun?.bestRateSpd !== undefined ? (
               <MetricNumber
                 className="readout-time"
-                value={formatSignedNumber(activeRun.bestRateSpd)}
+                value={formatSignedNumber(activeRun.bestRateSpd, rateDecimals)}
                 unit="s/d"
               />
             ) : activeRun ? (
@@ -335,10 +356,12 @@ export function MeasureView({
           <button
             id="tap-at-12-btn"
             type="button"
-            disabled={isCoolingDown}
-            className={`tap-trigger ${isCoolingDown ? 'cooling' : ''}`}
+            aria-disabled={isTapBlocked}
+            className={`tap-trigger ${isTapBlocked ? 'cooling' : ''}`}
             onPointerDown={handlePointerDown}
             onKeyDown={handleKeyDown}
+            onKeyUp={handleKeyUp}
+            onClick={handleClick}
           >
             <TickRing
               nowMs={nowMs}
@@ -348,14 +371,20 @@ export function MeasureView({
             />
             <span className="tap-trigger-copy">
               <span className="tap-trigger-kicker">
-                {isCoolingDown
+                {isAwaitingSync
+                  ? 'Device was asleep'
+                  : isCoolingDown
                   ? 'Reading saved'
                   : effectiveBaseline
                     ? 'Baseline capture'
                     : 'Log measurement'}
               </span>
               <span className="tap-trigger-main">
-                {isCoolingDown ? 'Captured' : 'Tap when the second hand hits 12'}
+                {isAwaitingSync
+                  ? 'Re-syncing the clock…'
+                  : isCoolingDown
+                    ? 'Captured'
+                    : 'Tap when the second hand hits 12'}
               </span>
               <span className="tap-trigger-sub num">
                 Watch shows {formatTimeHHMM(targetWatchTimeMs)}:00
@@ -411,7 +440,10 @@ export function MeasureView({
                 <div className="readout-sub num">
                   {lastCaptured.intervalRateSpd !== null ? (
                     <>
-                      <MetricNumber value={formatSignedNumber(lastCaptured.intervalRateSpd)} unit="s/d" />
+                      <MetricNumber
+                        value={formatSignedNumber(lastCaptured.intervalRateSpd, rateDecimals)}
+                        unit="s/d"
+                      />
                       {lastCaptured.isShortInterval ? ' · <12h' : ''}
                     </>
                   ) : (

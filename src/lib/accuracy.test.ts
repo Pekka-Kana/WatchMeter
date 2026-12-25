@@ -6,6 +6,9 @@ import {
   MS_PER_DAY,
   MS_PER_HOUR,
   MS_PER_MINUTE,
+  rateDecimalsForSpec,
+  removeMeasurement,
+  restoreMeasurement,
   suggestTargetWatchTimeMs,
   summarizeRatesByOrientation,
 } from './accuracy'
@@ -40,23 +43,46 @@ describe('computeOffsetSec', () => {
 })
 
 describe('suggestTargetWatchTimeMs', () => {
-  it('holds the current minute during the 15s grace window after :00 to prevent wrap-around bugs', () => {
+  it('picks the nearest minute, tolerating taps up to 30s either side of :00', () => {
     const baseMinute = Date.UTC(2026, 0, 1, 12, 15, 0)
     // 10s before 12:15:00 -> targets 12:15:00
     expect(suggestTargetWatchTimeMs(baseMinute - 10_000, null)).toBe(baseMinute)
     // 0.3s after 12:15:00 (user tapped slightly late) -> STILL targets 12:15:00
     expect(suggestTargetWatchTimeMs(baseMinute + 300, null)).toBe(baseMinute)
-    // 14s after 12:15:00 -> STILL targets 12:15:00
-    expect(suggestTargetWatchTimeMs(baseMinute + 14_000, null)).toBe(baseMinute)
-    // 16s after 12:15:00 -> advances smoothly to 12:16:00
-    expect(suggestTargetWatchTimeMs(baseMinute + 16_000, null)).toBe(baseMinute + MS_PER_MINUTE)
+    // 29s after 12:15:00 (watch is 29s slow) -> STILL targets 12:15:00
+    expect(suggestTargetWatchTimeMs(baseMinute + 29_000, null)).toBe(baseMinute)
+    // 31s after 12:15:00 -> 12:16:00 is nearer
+    expect(suggestTargetWatchTimeMs(baseMinute + 31_000, null)).toBe(baseMinute + MS_PER_MINUTE)
+  })
+
+  it.each([-29, -20, -16, 0, 16, 20, 29])('logs a watch that is %ds off correctly', (offsetSec) => {
+    const watchMs = Date.UTC(2026, 0, 1, 12, 0, 0)
+    const refMs = watchMs - offsetSec * 1000
+    expect(computeOffsetSec(suggestTargetWatchTimeMs(refMs, null), refMs)).toBeCloseTo(offsetSec, 5)
+  })
+
+  it('logs a watch losing 20 s/day correctly the day after its baseline', () => {
+    const t0 = Date.UTC(2026, 0, 1, 12, 0, 0)
+    const { activeRun } = analyzeWatchMeasurements([makeMeasurement('m1', t0, 0, true)])
+    const refMs = t0 + MS_PER_DAY + 20_000
+    expect(computeOffsetSec(suggestTargetWatchTimeMs(refMs, activeRun), refMs)).toBeCloseTo(-20, 5)
+  })
+
+  it('is not thrown off by two readings taken a minute apart', () => {
+    const t0 = Date.UTC(2026, 0, 1, 12, 0, 0)
+    const { activeRun } = analyzeWatchMeasurements([
+      makeMeasurement('m1', t0, 0, true),
+      makeMeasurement('m2', t0 + MS_PER_MINUTE, 0.3),
+    ])
+    const refMs = t0 + MS_PER_DAY
+    expect(suggestTargetWatchTimeMs(refMs, activeRun)).toBe(refMs)
   })
 
   it('uses active run prior offset so watches drifted >30s predict the right minute', () => {
     const t0 = Date.UTC(2026, 0, 1, 12, 0, 0)
     // Watch is +75 seconds fast
     const analysis = analyzeWatchMeasurements([makeMeasurement('m1', t0, 75, true)])
-    const now = t0 + 10_000 // Reference is 12:00:10 -> watch is around 12:01:25 -> next minute is 12:02:00
+    const now = t0 + 45_000 // Reference is 12:00:45 -> watch is crossing 12:02:00
     expect(suggestTargetWatchTimeMs(now, analysis.activeRun)).toBe(Date.UTC(2026, 0, 1, 12, 2, 0))
   })
 
@@ -113,6 +139,66 @@ describe('computeOlsSlope & analyzeWatchMeasurements', () => {
     expect(result.allEntries[0].isShortInterval).toBe(false)
     expect(result.allEntries[1].isShortInterval).toBe(true)
     expect(result.allEntries[2].isShortInterval).toBe(false)
+  })
+})
+
+describe('minimum run length for a rate', () => {
+  const t0 = Date.UTC(2026, 0, 1, 8, 0, 0)
+
+  it('gives no average rate until the run spans 12 hours', () => {
+    const rateAfter = (hours: number) =>
+      analyzeWatchMeasurements([
+        makeMeasurement('m1', t0, 0, true),
+        makeMeasurement('m2', t0 + hours * MS_PER_HOUR, 1),
+      ]).activeRun?.bestRateSpd
+    expect(rateAfter(1 / 60)).toBeNull()
+    expect(rateAfter(11.9)).toBeNull()
+    expect(rateAfter(12)).toBeCloseTo(2, 5)
+  })
+
+  it('leaves out orientations with under 12 hours of data', () => {
+    const { allEntries } = analyzeWatchMeasurements([
+      makeMeasurement('m1', t0, 0, true),
+      makeMeasurement('m2', t0 + MS_PER_HOUR, 1, false, 'face-up'),
+      makeMeasurement('m3', t0 + 25 * MS_PER_HOUR, 3, false, 'worn'),
+    ])
+    expect(summarizeRatesByOrientation(allEntries).map((s) => s.orientation)).toEqual(['worn'])
+  })
+})
+
+describe('removeMeasurement & restoreMeasurement', () => {
+  const t0 = Date.UTC(2026, 0, 1, 8, 0, 0)
+  const all = [
+    makeMeasurement('a', t0, 0, true),
+    makeMeasurement('b', t0 + MS_PER_DAY, 60),
+    makeMeasurement('c', t0 + 2 * MS_PER_DAY, 0, true),
+    makeMeasurement('d', t0 + 3 * MS_PER_DAY, 60),
+    makeMeasurement('e', t0 + 4 * MS_PER_DAY, 120),
+  ]
+  const byId = (list: Measurement[]) => [...list].sort((x, y) => x.id.localeCompare(y.id))
+
+  it('keeps runs separate when a baseline is deleted, and undoes it exactly', () => {
+    const { measurements, deleted } = removeMeasurement(all, 'c')
+    expect(deleted?.promotedId).toBe('d')
+    const rates = analyzeWatchMeasurements(measurements).runs.map((r) => r.bestRateSpd)
+    expect(rates).toHaveLength(2)
+    expect(rates[0]).toBeCloseTo(60, 5)
+    expect(rates[1]).toBeCloseTo(60, 5)
+    expect(byId(restoreMeasurement(measurements, deleted!))).toEqual(byId(all))
+  })
+
+  it('promotes nothing for an ordinary reading, another watch, or a following baseline', () => {
+    expect(removeMeasurement(all, 'd').deleted?.promotedId).toBeNull()
+    const other = { ...makeMeasurement('z', t0 + 5 * MS_PER_DAY, 0), watchId: 'w2' }
+    expect(removeMeasurement([all[0], other], 'a').deleted?.promotedId).toBeNull()
+    expect(removeMeasurement([all[0], all[2]], 'a').deleted?.promotedId).toBeNull()
+  })
+})
+
+describe('rateDecimalsForSpec', () => {
+  it('uses two decimals for quartz-grade specs only', () => {
+    expect(rateDecimalsForSpec(-0.5, 0.5)).toBe(2)
+    expect(rateDecimalsForSpec(-4, 6)).toBe(1)
   })
 })
 

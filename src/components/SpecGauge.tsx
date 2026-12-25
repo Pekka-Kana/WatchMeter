@@ -1,3 +1,4 @@
+import { rateDecimalsForSpec } from '../lib/accuracy'
 import { computeSpecGauge, formatSpecBound } from '../lib/specGauge'
 
 interface SpecGaugeProps {
@@ -31,14 +32,15 @@ export function SpecGauge({ rateSpd, specMinSpd, specMaxSpd }: SpecGaugeProps) {
   const rightTag =
     model.status === 'off-high' ? 'Above range' : model.status === 'high' ? 'Fast' : ''
 
+  const rateText = rateSpd?.toFixed(rateDecimalsForSpec(specMinSpd, specMaxSpd))
   const ariaLabel =
     model.status === 'empty'
       ? `Spec range ${formatSpecBound(specMinSpd)} to ${formatSpecBound(specMaxSpd)} seconds per day, no rate yet`
       : model.status === 'in-spec'
-        ? `Rate ${rateSpd?.toFixed(1)} s/d, within spec (${formatSpecBound(specMinSpd)} to ${formatSpecBound(specMaxSpd)} s/d)`
+        ? `Rate ${rateText} s/d, within spec (${formatSpecBound(specMinSpd)} to ${formatSpecBound(specMaxSpd)} s/d)`
         : model.status === 'off-low' || model.status === 'low'
-          ? `Rate ${rateSpd?.toFixed(1)} s/d, below spec minimum of ${formatSpecBound(specMinSpd)} s/d`
-          : `Rate ${rateSpd?.toFixed(1)} s/d, above spec maximum of ${formatSpecBound(specMaxSpd)} s/d`
+          ? `Rate ${rateText} s/d, below spec minimum of ${formatSpecBound(specMinSpd)} s/d`
+          : `Rate ${rateText} s/d, above spec maximum of ${formatSpecBound(specMaxSpd)} s/d`
 
   return (
     <div className="spec-gauge" role="img" aria-label={ariaLabel}>

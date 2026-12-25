@@ -11,6 +11,8 @@ export const MS_PER_MINUTE = 60_000
 export const MS_PER_HOUR = 3_600_000
 export const MS_PER_DAY = 86_400_000
 export const SHORT_INTERVAL_HOURS = 12
+/** Below this span, tap jitter dominates and a s/day figure would be mostly noise. */
+export const MIN_RATE_SPAN_DAYS = SHORT_INTERVAL_HOURS / 24
 export const DEFAULT_SPEC_MIN_SPD = -4 // COSC chronometer lower bound
 export const DEFAULT_SPEC_MAX_SPD = 6 // COSC chronometer upper bound
 
@@ -25,9 +27,9 @@ export function computeOffsetSec(watchTimeMs: number, referenceTimeMs: number): 
 /**
  * Predict the full minute (HH:MM:00.000) the user's watch second hand is approaching.
  *
- * Uses a 15-second post-minute grace window so the target does NOT jump forward
- * at the exact instant the watch crosses 12:00 (preventing a +60s off-by-one bug
- * when tapping slightly after 12).
+ * Taps happen as the second hand crosses 12, so the watch shows a full minute and the
+ * right answer is the minute NEAREST to the predicted watch time. This tolerates a
+ * prediction error of up to 30 s in either direction, fast or slow.
  *
  * If a prior measurement exists in the active run, predicts the watch's current drift
  * so watches off by > 30 seconds still default to the right minute.
@@ -48,8 +50,7 @@ export function suggestTargetWatchTimeMs(
   }
 
   const estimatedWatchMs = referenceTimeMs + predictedOffsetSec * 1000
-  // Hold the current minute until 15 seconds past :00, then advance to the next minute
-  const suggestedMinuteMs = Math.round((estimatedWatchMs + 15_000) / MS_PER_MINUTE) * MS_PER_MINUTE
+  const suggestedMinuteMs = Math.round(estimatedWatchMs / MS_PER_MINUTE) * MS_PER_MINUTE
   return suggestedMinuteMs + manualMinuteOffset * MS_PER_MINUTE
 }
 
@@ -166,7 +167,8 @@ export function analyzeWatchMeasurements(measurements: Measurement[]): WatchAnal
       totalDriftSec,
       cumulativeRateSpd,
       olsRateSpd,
-      bestRateSpd: olsRateSpd ?? cumulativeRateSpd,
+      bestRateSpd:
+        totalElapsedDays >= MIN_RATE_SPAN_DAYS ? (olsRateSpd ?? cumulativeRateSpd) : null,
       latestOffsetSec: last.offsetSec,
     })
   })
@@ -182,6 +184,11 @@ export function formatSignedNumber(value: number | null, decimals = 1): string {
   const rounded = Number(value.toFixed(decimals))
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '±'
   return `${sign}${Math.abs(rounded).toFixed(decimals)}`
+}
+
+/** Tight specs (e.g. quartz ±0.5 s/d) need a second decimal to be meaningful. */
+export function rateDecimalsForSpec(specMinSpd: number, specMaxSpd: number): number {
+  return Math.abs(specMaxSpd - specMinSpd) <= 2 ? 2 : 1
 }
 
 export function formatSignedSeconds(seconds: number, decimals = 1): string {
@@ -226,6 +233,52 @@ export function isWithinSpec(rateSpd: number | null, minSpd: number, maxSpd: num
   return rateSpd >= minSpd && rateSpd <= maxSpd
 }
 
+export interface DeletedMeasurement {
+  removed: Measurement
+  /** Reading that became the run's baseline because the original baseline was deleted */
+  promotedId: string | null
+}
+
+/**
+ * Remove a reading. When a baseline is removed, the next reading of that run takes over
+ * as baseline, so the run is never merged into the one before it.
+ */
+export function removeMeasurement(
+  measurements: Measurement[],
+  id: string,
+): { measurements: Measurement[]; deleted: DeletedMeasurement | null } {
+  const removed = measurements.find((m) => m.id === id)
+  if (!removed) return { measurements, deleted: null }
+
+  let promotedId: string | null = null
+  if (removed.isBaseline) {
+    const next = measurements
+      .filter((m) => m.watchId === removed.watchId && m.id !== id)
+      .sort((a, b) => a.referenceTimeMs - b.referenceTimeMs)
+      .find((m) => m.referenceTimeMs >= removed.referenceTimeMs)
+    if (next && !next.isBaseline) promotedId = next.id
+  }
+
+  return {
+    measurements: measurements
+      .filter((m) => m.id !== id)
+      .map((m) => (m.id === promotedId ? { ...m, isBaseline: true } : m)),
+    deleted: { removed, promotedId },
+  }
+}
+
+/** Exact inverse of removeMeasurement. */
+export function restoreMeasurement(
+  measurements: Measurement[],
+  { removed, promotedId }: DeletedMeasurement,
+): Measurement[] {
+  if (measurements.some((m) => m.id === removed.id)) return measurements
+  return [
+    ...measurements.map((m) => (m.id === promotedId ? { ...m, isBaseline: false } : m)),
+    removed,
+  ]
+}
+
 export const WATCH_ORIENTATIONS: ReadonlyArray<{ id: WatchOrientation; label: string }> = [
   { id: 'worn', label: 'Worn' },
   { id: 'face-up', label: 'Face up' },
@@ -241,7 +294,7 @@ export function getOrientationLabel(orientation?: WatchOrientation): string | nu
 
 /**
  * Compute time-weighted average rate (s/day) for each orientation that has
- * at least one non-baseline interval measurement.
+ * at least MIN_RATE_SPAN_DAYS of measured intervals.
  */
 export function summarizeRatesByOrientation(
   entries: AnalyzedMeasurement[],
@@ -264,7 +317,7 @@ export function summarizeRatesByOrientation(
   const summaries: OrientationRateSummary[] = []
   for (const { id, label } of WATCH_ORIENTATIONS) {
     const bucket = buckets.get(id)
-    if (!bucket || bucket.totalDays <= 1e-6) continue
+    if (!bucket || bucket.totalDays < MIN_RATE_SPAN_DAYS - 1e-9) continue
     summaries.push({
       orientation: id,
       label,

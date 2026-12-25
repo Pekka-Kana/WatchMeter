@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { BackupCard } from './components/BackupCard'
 import { BottomNav } from './components/BottomNav'
+import { StorageNotice } from './components/StorageNotice'
 import { SyncBadge } from './components/SyncBadge'
 import { BrandTickMark } from './components/TickRing'
 import { WatchFormModal } from './components/WatchFormModal'
@@ -12,7 +14,7 @@ import { WatchDetailView } from './views/WatchDetailView'
 import { WatchesView } from './views/WatchesView'
 
 export function App() {
-  const { syncState, resync, getNowMs } = useTimeSync()
+  const { syncState, resync, getNowMs, ensureReliableTime } = useTimeSync()
   const {
     watches,
     selectedWatchId,
@@ -24,6 +26,12 @@ export function App() {
     addMeasurement,
     updateMeasurement,
     deleteMeasurement,
+    undoDeleteMeasurement,
+    storageProblem,
+    saveFailed,
+    acceptStorageProblem,
+    getExportText,
+    importStore,
   } = useWatches()
 
   const [activeTab, setActiveTab] = useState<AppTab>('watches')
@@ -83,6 +91,11 @@ export function App() {
       </header>
 
       <main className="app-main">
+        <StorageNotice
+          problem={storageProblem}
+          saveFailed={saveFailed}
+          onAcceptProblem={acceptStorageProblem}
+        />
         {activeTab === 'watches' && detailWatch && detailAnalysis ? (
           <WatchDetailView
             watch={detailWatch}
@@ -99,16 +112,24 @@ export function App() {
             }}
             onUpdateMeasurement={updateMeasurement}
             onDeleteMeasurement={deleteMeasurement}
+            onUndoDelete={undoDeleteMeasurement}
           />
         ) : activeTab === 'watches' ? (
-          <WatchesView
-            watches={watches}
-            analysesByWatchId={analysesByWatchId}
-            nowMs={listNowMs}
-            onAddWatch={() => setModalWatch(null)}
-            onSelectMeasure={handleSelectMeasure}
-            onOpenDetail={handleOpenDetail}
-          />
+          <>
+            <WatchesView
+              watches={watches}
+              analysesByWatchId={analysesByWatchId}
+              nowMs={listNowMs}
+              onAddWatch={() => setModalWatch(null)}
+              onSelectMeasure={handleSelectMeasure}
+              onOpenDetail={handleOpenDetail}
+            />
+            <BackupCard
+              hasData={watches.length > 0}
+              getExportText={getExportText}
+              onImport={importStore}
+            />
+          </>
         ) : activeTab === 'measure' ? (
           <MeasureView
             key={selectedWatchId ?? 'none'}
@@ -117,6 +138,7 @@ export function App() {
             analysesByWatchId={analysesByWatchId}
             syncState={syncState}
             getNowMs={getNowMs}
+            ensureReliableTime={ensureReliableTime}
             onSelectWatch={selectWatch}
             onAddWatch={() => setModalWatch(null)}
             onCapture={addMeasurement}
