@@ -1298,8 +1298,7 @@ select:focus-visible {
   border-color: var(--status-bad);
 }
 
-.storage-notice p,
-.backup-card p {
+.storage-notice p {
   margin: 4px 0 10px;
   font-size: 0.875rem;
   color: var(--text-secondary);
@@ -1307,6 +1306,8 @@ select:focus-visible {
 
 .backup-card p[role='status'] {
   margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
 }
 
 .backup-card p[role='status']:empty {

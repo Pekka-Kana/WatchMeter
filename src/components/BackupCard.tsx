@@ -34,7 +34,6 @@ export function BackupCard({ hasData, getExportText, onImport }: BackupCardProps
   return (
     <section className="card backup-card">
       <h2 className="card-heading">Backup</h2>
-      <p>Your data is stored only in this browser. Importing adds to it and never replaces it.</p>
       <div className="backup-actions">
         <button
           type="button"
