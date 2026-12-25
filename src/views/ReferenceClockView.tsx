@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { MetricNumber } from '../components/MetricNumber'
 import { TickRing } from '../components/TickRing'
 import { useWakeLock } from '../hooks/useWakeLock'
@@ -10,9 +10,16 @@ interface ReferenceClockViewProps {
   syncState: TimeSyncState
   getNowMs: () => number
   onResync: () => void
+  /** Extra cards shown below the clock */
+  children?: ReactNode
 }
 
-export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceClockViewProps) {
+export function ReferenceClockView({
+  syncState,
+  getNowMs,
+  onResync,
+  children,
+}: ReferenceClockViewProps) {
   useWakeLock(true)
 
   const [nowMs, setNowMs] = useState<number>(() => getNowMs())
@@ -103,6 +110,8 @@ export function ReferenceClockView({ syncState, getNowMs, onResync }: ReferenceC
           {isSyncing ? 'Synchronizing…' : 'Re-sync reference time'}
         </button>
       </div>
+
+      {children}
 
       <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', textAlign: 'center', margin: 0 }}>
         <a

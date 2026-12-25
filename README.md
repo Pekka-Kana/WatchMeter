@@ -10,7 +10,7 @@ A mobile-first Progressive Web App (PWA) for measuring and tracking wristwatch a
 - **Runs, Baselines & OLS Best-Fit Rate**: Segments tracking sessions at watch resets/baselines and computes interval and ordinary least-squares (OLS) rates in seconds/day. An average rate appears once a run spans 12 hours; below that, tap jitter dominates.
 - **History Charts & Spec Bands**: Custom SVG chart toggling between Rate (s/d) with a shaded COSC/custom spec band and cumulative Offset (s).
 - **Reference Clock**: Live 60-tick horological dial with 0.1 s readout and sync diagnostics for accurately setting your watch.
-- **Backup**: Export and import all watches and readings as JSON. Data is stored only in your browser.
+- **Backup** (Clock tab): Export and import all watches and readings as JSON. Data is stored only in your browser.
 - **Android Installable PWA**: Offline-capable Workbox service worker and Web App Manifest (`display: "standalone"`).
 
 ## Development

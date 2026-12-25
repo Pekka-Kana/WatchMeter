@@ -48,7 +48,7 @@ export function StorageNotice({ problem, saveFailed, onAcceptProblem }: StorageN
         <>
           <strong>Changes aren&rsquo;t being saved</strong>
           <p>
-            Browser storage is full or blocked. Export a backup from the Watches tab before closing
+            Browser storage is full or blocked. Export a backup from the Clock tab before closing
             the app.
           </p>
         </>

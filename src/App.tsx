@@ -115,21 +115,14 @@ export function App() {
             onUndoDelete={undoDeleteMeasurement}
           />
         ) : activeTab === 'watches' ? (
-          <>
-            <WatchesView
-              watches={watches}
-              analysesByWatchId={analysesByWatchId}
-              nowMs={listNowMs}
-              onAddWatch={() => setModalWatch(null)}
-              onSelectMeasure={handleSelectMeasure}
-              onOpenDetail={handleOpenDetail}
-            />
-            <BackupCard
-              hasData={watches.length > 0}
-              getExportText={getExportText}
-              onImport={importStore}
-            />
-          </>
+          <WatchesView
+            watches={watches}
+            analysesByWatchId={analysesByWatchId}
+            nowMs={listNowMs}
+            onAddWatch={() => setModalWatch(null)}
+            onSelectMeasure={handleSelectMeasure}
+            onOpenDetail={handleOpenDetail}
+          />
         ) : activeTab === 'measure' ? (
           <MeasureView
             key={selectedWatchId ?? 'none'}
@@ -151,7 +144,13 @@ export function App() {
             syncState={syncState}
             getNowMs={getNowMs}
             onResync={() => void resync()}
-          />
+          >
+            <BackupCard
+              hasData={watches.length > 0}
+              getExportText={getExportText}
+              onImport={importStore}
+            />
+          </ReferenceClockView>
         )}
       </main>
 
